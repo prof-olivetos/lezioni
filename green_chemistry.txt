@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        .infographic {
+            max-width: 800px;
+            margin: 20px auto;
+            background: linear-gradient(135deg, #f0f9f0 0%, #e6f3ff 100%);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,100,0,0.1);
+            font-family: 'Arial', sans-serif;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 5px solid #2ecc71;
+        }
+        
+        .principles-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .principle {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            transition: transform 0.3s ease;
+            border-left: 4px solid #3498db;
+        }
+        
+        .principle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .icon {
+            font-size: 24px;
+            min-width: 30px;
+            text-align: center;
+        }
+        
+        .number {
+            background: #2ecc71;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .content h3 {
+            margin: 0 0 5px 0;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+        
+        .content p {
+            margin: 0;
+            color: #7f8c8d;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            padding: 15px;
+            background: #2c3e50;
+            color: white;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="infographic">
+        <div class="header">
+            <h1 style="color: #27ae60; margin: 0;">🌱 I 12 PRINCIPI DELLA GREEN CHEMISTRY</h1>
+            <p style="color: #7f8c8d; margin: 5px 0;">Verso processi chimici sostenibili e sicuri</p>
+        </div>
+        
+        <div class="principles-grid">
+            <!-- Colonna 1 -->
+            <div class="principle">
+                <div class="number">1</div>
+                <div class="icon">♻️</div>
+                <div class="content">
+                    <h3>PREVENZIONE</h3>
+                    <p>Meglio prevenire l'inquinamento che intervenire dopo</p>
+                </div>
+            </div>
+            
+            <div class="principle">
+                <div class="number">2</div>
+                <div class="icon">⚛️</div>
+                <div class="content">
+                    <h3>ECONOMIA DI ATOMI</h3>
+                    <p>Incorporare nel prodotto finale tutti i materiali usati</p>
+                </div>
+            </div>
+            
+            <div class="principle">
+                <div class="number">3</div>
+                <div class="icon">🌱</div>
+                <div class="content">
+                    <h3>REAZIONI SICURE</h3>
+                    <p>Usare/generare sostanze a bassa tossicità</p>
+                </div>
+            </div>
+            
+            <div class="principle">
+                <div class="number">4</div>
+                <div class="icon">🛡️</div>
+                <div class="content">
+                    <h3>PRODOTTI SICURI</h3>
+                    <p>Mantenere l'efficacia riducendo la tossicità</p>
+                </div>
+            </div>
+            
+            <div class="principle">
+                <div class="number">5</div>
+                <div class="icon">🧪</div>
+                <div class="content">
+                    <h3>SOLVENTI SICURI</h3>
+                    <p>Rendere non necessari o innocui i solventi</p>
+                </div>
+            </div>
+            
+            <div class="principle">
+                <div class="number">6</div>
+                <div class="icon">⚡</div>
+                <div class="content">
+                    <h3>EFFICIENZA ENERGETICA</h3>
+                    <p>Minimizzare consumi, preferire condizioni ambientali</p>
+                </div>
+            </div>
+            
+            <!-- Colonna 2 -->
+            <div class="principle">
+                <div class="number">7</div>
+                <div class="icon">🌿</div>
+                <div class="content">
+                    <h3>MATERIE PRIME RINNOVABILI</h3>
+                    <p>Utilizzare fonti rinnovabili quando possibile</p>
+                </div>
+            </div>
+            
+            <div class="principle">
+                <div class="number">8</div>
+                <div class="icon">🔄</div>
+                <div class="content">
+                    <h3>RIDUZIONE DERIVATI</h3>
+                    <p>Evitare derivati non necessari per ridurre scarti</p>
+                </div>
+            </div>
+            
+            <div class="principle">
+                <div class="number">9</div>
+                <div class="icon">⚗️</div>
+                <div class="content">
+                    <h3>CATALISI</h3>
+                    <p>Preferire catalizzatori selettivi</p>
+                </div>
+            </div>
+            
+            <div class="principle">
+                <div class="number">10</div>
+                <div class="icon">🏞️</div>
+                <div class="content">
+                    <h3>BIODEGRADABILITÀ</h3>
+                    <p>Prodotti che si degradano in sostanze innocue</p>
+                </div>
+            </div>
+            
+            <div class="principle">
+                <div class="number">11</div>
+                <div class="icon">📊</div>
+                <div class="content">
+                    <h3>ANALISI IN TEMPO REALE</h3>
+                    <p>Monitoraggio per prevenire formazione sostanze pericolose</p>
+                </div>
+            </div>
+            
+            <div class="principle">
+                <div class="number">12</div>
+                <div class="icon">🧯</div>
+                <div class="content">
+                    <h3>SICUREZZA</h3>
+                    <p>Minimizzare il rischio di incidenti chimici</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <strong>Obiettivo:</strong> Chimica sostenibile per un futuro più verde • Fonte: Principi di Green Chemistry
+        </div>
+    </div>
+</body>
+</html>
