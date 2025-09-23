@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        .slide {
+            max-width: 1000px;
+            margin: 20px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            font-family: 'Arial', sans-serif;
+        }
+        
+        .slide-title {
+            text-align: center;
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+        
+        .table-container {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #e74c3c;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background: #34495e;
+            color: white;
+        }
+        
+        .example {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #3498db;
+        }
+        
+        .math {
+            font-family: 'Times New Roman', serif;
+            font-size: 18px;
+            text-align: center;
+            margin: 15px 0;
+        }
+        
+        .highlight {
+            background: #fff3cd;
+            padding: 3px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Slide 1 -->
+<div class="slide">
+    <div class="slide-title">
+        <h1>ESPRIMERE NUMERI MOLTO GRANDI O MOLTO PICCOLI</h1>
+        <p>Multipli e sottomultipli delle unità di misura</p>
+    </div>
+    
+    <div class="example">
+        <p><strong>Esempio:</strong> \( m = 0,001 \, \text{g} = 1 \, \text{mg} = 1 \, \text{millingrammo} \)</p>
+    </div>
+    
+    <p>In chimica e fisica si usano prefissi per esprimere valori molto grandi o molto piccoli:</p>
+    
+    <div class="content-grid">
+        <div>
+            <h3>📏 Multipli dell'unità</h3>
+            <ul>
+                <li>kilo (k) = \( 10^3 \) = 1000</li>
+                <li>mega (M) = \( 10^6 \) = 1.000.000</li>
+                <li>giga (G) = \( 10^9 \) = 1.000.000.000</li>
+                <li>tera (T) = \( 10^{12} \) = 1.000.000.000.000</li>
+            </ul>
+        </div>
+        
+        <div>
+            <h3>🔍 Sottomultipli dell'unità</h3>
+            <ul>
+                <li>milli (m) = \( 10^{-3} \) = 0,001</li>
+                <li>micro (µ) = \( 10^{-6} \) = 0,000001</li>
+                <li>nano (n) = \( 10^{-9} \) = 0,000000001</li>
+                <li>pico (p) = \( 10^{-12} \) = 0,000000000001</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 2 -->
+<div class="slide">
+    <div class="slide-title">
+        <h1>PREFISSI DEL SISTEMA INTERNAZIONALE</h1>
+        <p>Tabella completa dei multipli e sottomultipli</p>
+    </div>
+    
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Prefisso</th>
+                    <th>Simbolo</th>
+                    <th>Fattore</th>
+                    <th>Potenza di 10</th>
+                    <th>Nome</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>tera</td>
+                    <td>T</td>
+                    <td>1.000.000.000.000</td>
+                    <td>\( 10^{12} \)</td>
+                    <td>mille miliardi</td>
+                </tr>
+                <tr>
+                    <td>giga</td>
+                    <td>G</td>
+                    <td>1.000.000.000</td>
+                    <td>\( 10^9 \)</td>
+                    <td>miliardo</td>
+                </tr>
+                <tr>
+                    <td>mega</td>
+                    <td>M</td>
+                    <td>1.000.000</td>
+                    <td>\( 10^6 \)</td>
+                    <td>milione</td>
+                </tr>
+                <tr>
+                    <td>kilo</td>
+                    <td>k</td>
+                    <td>1.000</td>
+                    <td>\( 10^3 \)</td>
+                    <td>mille</td>
+                </tr>
+                <tr>
+                    <td>etto</td>
+                    <td>h</td>
+                    <td>100</td>
+                    <td>\( 10^2 \)</td>
+                    <td>cento</td>
+                </tr>
+                <tr>
+                    <td>deca</td>
+                    <td>da</td>
+                    <td>10</td>
+                    <td>\( 10^1 \)</td>
+                    <td>dieci</td>
+                </tr>
+                <tr style="background: #f0f0f0;">
+                    <td>deci</td>
+                    <td>d</td>
+                    <td>0,1</td>
+                    <td>\( 10^{-1} \)</td>
+                    <td>decimo</td>
+                </tr>
+                <tr>
+                    <td>centi</td>
+                    <td>c</td>
+                    <td>0,01</td>
+                    <td>\( 10^{-2} \)</td>
+                    <td>centesimo</td>
+                </tr>
+                <tr>
+                    <td>milli</td>
+                    <td>m</td>
+                    <td>0,001</td>
+                    <td>\( 10^{-3} \)</td>
+                    <td>millesimo</td>
+                </tr>
+                <tr>
+                    <td>micro</td>
+                    <td>µ</td>
+                    <td>0,000001</td>
+                    <td>\( 10^{-6} \)</td>
+                    <td>milionesimo</td>
+                </tr>
+                <tr>
+                    <td>nano</td>
+                    <td>n</td>
+                    <td>0,000000001</td>
+                    <td>\( 10^{-9} \)</td>
+                    <td>miliardesimo</td>
+                </tr>
+                <tr>
+                    <td>pico</td>
+                    <td>p</td>
+                    <td>0,000000000001</td>
+                    <td>\( 10^{-12} \)</td>
+                    <td>millesimo di miliardesimo</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Slide 3 -->
+<div class="slide">
+    <div class="slide-title">
+        <h1>LA NOTAZIONE SCIENTIFICA ESPONENZIALE</h1>
+        <p>Metodo per numeri molto grandi o molto piccoli</p>
+    </div>
+    
+    <p>La notazione scientifica esprime un numero come prodotto di due fattori:</p>
+    
+    <div class="content-grid">
+        <div>
+            <h3>📝 Regole base</h3>
+            <ol>
+                <li>Un numero compreso tra 1 e 10 (\( 1 \leq x < 10 \))</li>
+                <li>Una potenza di 10</li>
+            </ol>
+            
+            <div class="example">
+                <p><strong>Esempio numero grande:</strong><br>
+                Diametro Terra = 12.700.000 m = \( 1,27 \times 10^7 \) m</p>
+                
+                <p><strong>Esempio numero piccolo:</strong><br>
+                Raggio atomo idrogeno = 0,00000000005 m = \( 5 \times 10^{-10} \) m</p>
+            </div>
+        </div>
+        
+        <div>
+            <h3>🔢 Conversione</h3>
+            
+            <div class="math">
+                <p><strong>Da numero a notazione scientifica:</strong></p>
+                <p>12.700.000 = \( 1,27 \times 10^7 \)</p>
+                <p>↑ 7 spostamenti virgola a sinistra</p>
+            </div>
+            
+            <div class="math">
+                <p><strong>Da numero piccolo a notazione scientifica:</strong></p>
+                <p>0,00000000005 = \( 5 \times 10^{-10} \)</p>
+                <p>↑ 10 spostamenti virgola a destra</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 4 -->
+<div class="slide">
+    <div class="slide-title">
+        <h1>ORDINE DI GRANDEZZA</h1>
+        <p>Strumento per confrontare valori</p>
+    </div>
+    
+    <div class="content-grid">
+        <div>
+            <h3>🎯 Definizione</h3>
+            <p>L'<span class="highlight">ordine di grandezza</span> di una misura è la <strong>potenza di dieci più vicina</strong> al suo valore.</p>
+            
+            <div class="example">
+                <p><strong>Esempio:</strong><br>
+                \( 1,27 \times 10^7 \) → ordine di grandezza: \( 10^7 \)<br>
+                \( 5 \times 10^{-10} \) → ordine di grandezza: \( 10^{-10 \)</p>
+            </div>
+        </div>
+        
+        <div>
+            <h3>📊 Utilità</h3>
+            <ul>
+                <li>Confronto rapido tra valori</li>
+                <li>Stima approssimata</li>
+                <li>Comunicazione efficace</li>
+                <li>Analisi qualitative</li>
+            </ul>
+            
+            <div class="example">
+                <p><strong>Applicazione:</strong><br>
+                Confronto tra dimensioni atomiche, celesti, biologiche</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="math" style="margin-top: 20px; background: #e8f6f3; padding: 15px; border-radius: 8px;">
+        <p><strong>Regola pratica:</strong> Se il coefficiente è ≥ 3,16, l'ordine di grandezza è la potenza successiva</p>
+        <p>\( 2,8 \times 10^5 \) → ordine: \( 10^5 \)<br>
+        \( 4,5 \times 10^5 \) → ordine: \( 10^6 \)</p>
+    </div>
+</div>
+
+</body>
+</html>
