@@ -1,0 +1,1037 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sfera celeste | Simulatore didattico</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --font-size-base: 15px;
+    --background: light-dark(#f6f8fc, #111b2b);
+    --surface: light-dark(#fff, #172439);
+    --foreground: light-dark(#15243a, #eef5ff);
+    --muted-foreground: light-dark(#465771, #b0bfd4);
+    --border: light-dark(#bfccdf, #485a76);
+    --active: light-dark(#20466f, #cce4ff);
+    --active-text: light-dark(#fff, #14243a);
+    --sphere-light: light-dark(#fafdff, #425a78);
+    --sphere-mid: light-dark(#dce8f8, #293e59);
+    --sphere-shadow: light-dark(#a6bdd8, #101a2b);
+    --earth-edge: light-dark(#254f73, #8bb6d7);
+    --earth-gaze: light-dark(#102d4a, #d8efff);
+    --viz-series-1: light-dark(#126aab, #76caff);
+    --viz-series-2: light-dark(#a8460b, #ffae83);
+    --viz-series-3: light-dark(#087052, #76e4be);
+    --viz-series-4: light-dark(#7446b2, #c5a6ff);
+    --viz-series-5: light-dark(#926000, #ffd87a);
+    font: var(--font-size-base)/1.5 system-ui, sans-serif;
+    background: var(--background);
+    color: var(--foreground);
+  }
+  * { box-sizing: border-box; }
+  body {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: .35rem;
+    block-size: 100vh;
+    block-size: 100dvh;
+    margin: 0;
+    padding: clamp(6px, 1.3vw, 18px);
+    overflow: hidden;
+  }
+  main {
+    position: relative;
+    inline-size: min(100%, 1520px);
+    min-inline-size: 0;
+    min-block-size: 0;
+    margin-inline: auto;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  main noscript { position: absolute; z-index: 1; background: var(--surface); padding: .5rem; }
+  #sfera-celeste {
+    --background: var(--surface);
+    display: grid;
+    grid-template-columns: minmax(275px, 330px) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "title title" "controls stage";
+    block-size: 100%;
+  }
+  .sky-heading {
+    grid-area: title;
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+    gap: .45rem 1.05rem;
+    padding: .65rem 1rem;
+    border-block-end: 1px solid var(--border);
+  }
+  .sky-heading h1 {
+    margin: 0;
+    font-size: clamp(1.4rem, 2.5vw, 2rem);
+    letter-spacing: -.035em;
+    line-height: 1.15;
+  }
+  .sky-heading p {
+    max-inline-size: 73ch;
+    margin: 0;
+    padding: .38rem .7rem;
+    border-inline-start: 3px solid var(--viz-series-1);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--viz-series-1) 10%, var(--surface));
+    color: var(--foreground);
+    font-size: .90rem;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+  .sky-heading p strong { font-weight: 650; }
+  .sky-panel {
+    grid-area: controls;
+    min-inline-size: 0;
+    min-block-size: 0;
+    padding: .7rem .85rem;
+    border-inline-end: 1px solid var(--border);
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    overscroll-behavior: contain;
+  }
+  .sky-stage {
+    grid-area: stage;
+    min-inline-size: 0;
+    min-block-size: 0;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    padding: .3rem .6rem .5rem;
+    text-align: center;
+  }
+  .sky-stage-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    column-gap: .9rem;
+    row-gap: .15rem;
+    color: var(--muted-foreground);
+    font-size: .84rem;
+  }
+  @media (max-width: 720px) and (orientation: portrait), (max-width: 630px) {
+    #sfera-celeste {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 61fr) minmax(0, 39fr);
+      grid-template-areas: "title" "stage" "controls";
+    }
+    .sky-heading { grid-template-columns: minmax(0, 1fr); padding: .5rem .75rem; }
+    .sky-stage { padding: .2rem .25rem .4rem; }
+    .sky-panel { border-inline-end: 0; border-block-start: 1px solid var(--border); }
+  }
+  p { margin: 0; }
+  .viz-controls, .viz-row { gap: .75rem; }
+  .viz-row { display: flex; flex-wrap: wrap; align-items: center; }
+  .form-label { display: grid; align-content: start; gap: .3rem; min-inline-size: 0; }
+  .form-range { inline-size: 100%; margin: 0; min-block-size: 30px; accent-color: var(--active); }
+  .btn, .form-select {
+    font: inherit;
+    min-block-size: 40px;
+    color: var(--foreground);
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: .4rem .7rem;
+  }
+  .btn { cursor: pointer; }
+  .btn:hover, .form-select:hover { border-color: var(--active); }
+  .btn[aria-pressed="true"] { background-color: var(--active); color: var(--active-text); border-color: var(--active); }
+  .form-select { inline-size: 100%; }
+  :focus-visible { outline: 2px solid var(--active); outline-offset: 3px; }
+  .text-muted { color: var(--muted-foreground); }
+  .text-small { font-size: .875rem; }
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+  .sky-places { margin-block-start: .55rem; }
+  .sky-panel .viz-row, .sky-panel .viz-controls { gap: .35rem; }
+  .sky-panel .btn { font-size: .86rem; padding: .3rem .48rem; }
+  .sky-panel .btn, .sky-panel .form-select { min-block-size: 32px; }
+  .sky-panel .form-range { min-block-size: 24px; }
+  .sky-panel .sky-inspect { margin-block-start: .7rem; }
+  #sky-drag { margin: 0; }
+  .sky-footer {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    inline-size: min(100%, 1520px);
+    margin-inline: auto;
+    padding-inline: .5rem;
+    font-size: .8rem;
+  }
+  .sky-footer a { color: inherit; text-underline-offset: .15em; }
+  .sky-credit { grid-column: 2; text-align: center; }
+  .sky-sources { grid-column: 3; justify-self: end; position: relative; }
+  .sky-sources summary { cursor: pointer; }
+  .sky-sources-links {
+    position: absolute;
+    z-index: 2;
+    inset-inline-end: 0;
+    inset-block-end: calc(100% + .35rem);
+    display: grid;
+    gap: .3rem;
+    inline-size: min(21rem, calc(100vw - 30px));
+    max-block-size: 55dvh;
+    overflow-y: auto;
+    padding: .65rem .8rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  @media (max-width: 560px) {
+    .sky-footer { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+    .sky-credit, .sky-sources { grid-column: 1; }
+    .sky-sources { justify-self: center; }
+    .sky-sources-links { inset-inline-end: auto; inset-inline-start: 50%; transform: translateX(-50%); }
+  }
+  @media (pointer: coarse) {
+    .sky-panel :is(.btn, .form-select, .form-range) { min-block-size: 44px; }
+    .form-select { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<main>
+<noscript>Per usare il simulatore, abilita JavaScript nel browser.</noscript>
+<section id="sfera-celeste">
+  <header class="sky-heading">
+    <h1>Sfera celeste</h1>
+    <p id="sky-definition"><strong>Sfera immaginaria</strong> centrata sull’osservatore, sulla quale si proiettano le direzioni in cui appaiono gli astri.</p>
+  </header>
+  <aside class="sky-panel" aria-label="Comandi del simulatore">
+    <div class="viz-controls sky-inputs">
+      <label class="form-label" for="sky-lat">
+        <span>Latitudine <output id="sky-lat-value" class="tabular-nums">41,9° N</output></span>
+        <input id="sky-lat" class="form-range" type="range" min="-90" max="90" step="0.1" value="41.9">
+      </label>
+      <label class="form-label" for="sky-time">
+        <span>Tempo siderale locale <output id="sky-time-value" class="tabular-nums">12 h 30 min</output></span>
+        <input id="sky-time" class="form-range" type="range" min="0" max="24" step="0.1" value="12.5">
+      </label>
+    </div>
+    <div class="viz-row sky-places" role="group" aria-label="Latitudini di esempio">
+      <button class="btn" type="button" data-lat="41.9" data-lon="12.5" aria-pressed="true">Roma</button>
+      <button class="btn" type="button" data-lat="0" data-lon="0" aria-pressed="false">Equatore</button>
+      <button class="btn" type="button" data-lat="-33.9" data-lon="18.4" aria-pressed="false">Città del Capo</button>
+      <button class="btn" type="button" data-lat="90" data-lon="0" aria-pressed="false">Polo Nord</button>
+      <button class="btn" type="button" data-lat="-90" data-lon="0" aria-pressed="false">Polo Sud</button>
+    </div>
+    <div class="sky-layers" role="group" aria-labelledby="sky-layers-label">
+      <p id="sky-layers-label">Riferimenti visibili</p>
+      <div class="viz-row">
+        <button class="btn sky-toggle sky-toggle-star" type="button" data-reference="polaris" aria-controls="sky-detail" aria-pressed="true">Stella Polare</button>
+        <button class="btn sky-toggle sky-toggle-star" type="button" data-reference="crux" aria-controls="sky-detail" aria-pressed="true">Croce del Sud</button>
+        <button class="btn sky-toggle sky-toggle-pole" type="button" data-reference="northPole" aria-controls="sky-detail" aria-pressed="true">Polo nord celeste</button>
+        <button class="btn sky-toggle sky-toggle-pole" type="button" data-reference="southPole" aria-controls="sky-detail" aria-pressed="true">Polo sud celeste</button>
+        <button class="btn sky-toggle sky-toggle-ink" type="button" data-reference="zenith" aria-controls="sky-detail" aria-pressed="true">Zenit</button>
+        <button class="btn sky-toggle sky-toggle-ink" type="button" data-reference="nadir" aria-controls="sky-detail" aria-pressed="true">Nadir</button>
+        <button class="btn sky-toggle sky-toggle-horizon" type="button" data-reference="horizon" aria-controls="sky-detail" aria-pressed="true">Orizzonte celeste</button>
+        <button class="btn sky-toggle sky-toggle-meridian" type="button" data-reference="meridian" aria-controls="sky-detail" aria-pressed="true">Meridiano celeste</button>
+        <button class="btn sky-toggle sky-toggle-equator" type="button" data-reference="equator" aria-controls="sky-detail" aria-pressed="true">Equatore celeste</button>
+      </div>
+    </div>
+    <div class="sky-facing" role="group" aria-labelledby="sky-facing-label">
+      <p id="sky-facing-label">Orientamento dell’osservatore</p>
+      <div class="viz-row">
+        <button class="btn" type="button" data-facing="N" aria-label="Nord" aria-pressed="true">N</button>
+        <button class="btn" type="button" data-facing="S" aria-label="Sud" aria-pressed="false">S</button>
+        <button class="btn" type="button" data-facing="E" aria-label="Est" aria-pressed="false">E</button>
+        <button class="btn" type="button" data-facing="O" aria-label="Ovest" aria-pressed="false">O</button>
+      </div>
+    </div>
+    <div class="viz-controls sky-inspect">
+      <label class="form-label" for="sky-focus">Evidenzia
+        <select class="form-select" id="sky-focus">
+          <option value="all">Tutti i riferimenti</option>
+          <option value="polaris">Stella Polare</option>
+          <option value="crux">Croce del Sud</option>
+          <option value="northPole">Polo nord celeste</option>
+          <option value="southPole">Polo sud celeste</option>
+          <option value="zenith">Zenit</option>
+          <option value="nadir">Nadir</option>
+          <option value="horizon">Orizzonte celeste</option>
+          <option value="meridian">Meridiano celeste</option>
+          <option value="equator">Equatore celeste</option>
+          <option value="cardinal">Punti cardinali</option>
+        </select>
+      </label>
+      <label class="form-label" for="sky-view">Inquadratura
+        <select class="form-select" id="sky-view" aria-describedby="sky-drag">
+          <option value="perspective">Prospettiva</option>
+          <option value="meridian">Meridiano di fronte</option>
+          <option value="overhead">Dallo zenit</option>
+          <option value="custom" hidden>Libera</option>
+        </select>
+      </label>
+    </div>
+  </aside>
+  <div class="sky-stage">
+    <canvas class="sky-globe" role="img" aria-label="Sfera celeste tridimensionale con l’osservatore sulla superficie della Terra" aria-describedby="sky-definition sky-key"></canvas>
+    <div class="sky-stage-meta">
+      <div id="sky-key" class="viz-row sky-key">
+        <span id="sky-horizon-key"><i class="sky-swatch sky-horizon"></i>Orizzonte celeste</span>
+        <span class="text-muted"><i class="sky-swatch sky-below"></i>Sotto l’orizzonte</span>
+      </div>
+      <p id="sky-drag" class="text-small text-muted">Trascina la sfera per ruotarla.</p>
+    </div>
+    <div id="sky-detail" class="sky-descriptions" role="region" aria-labelledby="sky-descriptions-label">
+      <h2 id="sky-descriptions-label">Descrizioni dei riferimenti visibili</h2>
+      <dl id="sky-description-list" aria-live="polite" aria-relevant="additions" tabindex="0" aria-labelledby="sky-descriptions-label"></dl>
+    </div>
+  </div>
+  <div class="sky-palette" aria-hidden="true">
+    <i data-color="ink"></i><i data-color="muted"></i>
+    <i data-color="background"></i><i data-color="horizon"></i><i data-color="meridian"></i>
+    <i data-color="equator"></i><i data-color="pole"></i><i data-color="star"></i>
+    <i data-color="sphereLight"></i><i data-color="sphereMid"></i><i data-color="sphereShadow"></i>
+    <i data-color="earthEdge"></i><i data-color="gaze"></i>
+  </div>
+</section>
+<style>
+  #sfera-celeste {
+    --sky-horizon: var(--viz-series-1, var(--blue, currentColor));
+    --sky-meridian: var(--viz-series-2, var(--orange, currentColor));
+    --sky-equator: var(--viz-series-3, var(--green, currentColor));
+    --sky-pole: var(--viz-series-4, var(--purple, currentColor));
+    --sky-star: var(--viz-series-5, var(--yellow, currentColor));
+  }
+  #sfera-celeste .sky-inputs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  }
+  #sfera-celeste .sky-inspect { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #sfera-celeste label > span { display: flex; justify-content: space-between; gap: .75em; }
+  #sfera-celeste label output { white-space: nowrap; }
+  #sfera-celeste .sky-globe {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
+    touch-action: none;
+    cursor: grab;
+  }
+  #sfera-celeste .sky-globe:active { cursor: grabbing; }
+  #sfera-celeste .sky-key { justify-content: center; }
+  #sfera-celeste :is(.sky-layers, .sky-facing) { margin-block-start: .7rem; }
+  #sfera-celeste :is(.sky-layers, .sky-facing) p { margin-block-end: .4rem; font-weight: 600; }
+  #sfera-celeste .sky-layers .viz-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  #sfera-celeste .sky-facing .btn { min-inline-size: 44px; }
+  #sfera-celeste .sky-toggle { display: inline-flex; align-items: center; gap: .35em; text-align: start; }
+  #sfera-celeste .sky-toggle::before {
+    content: "";
+    flex: none;
+    inline-size: .7em;
+    block-size: .7em;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+  }
+  #sfera-celeste .sky-toggle[aria-pressed="true"]::before {
+    background: var(--swatch, currentColor);
+    border-color: var(--swatch, currentColor);
+  }
+  #sfera-celeste .sky-toggle[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--swatch, var(--foreground)) 10%, var(--surface));
+    border-color: var(--swatch, var(--border));
+    color: var(--foreground);
+  }
+  #sfera-celeste .sky-toggle[aria-pressed="false"] { color: var(--muted-foreground); }
+  #sfera-celeste .sky-toggle-star { --swatch: var(--sky-star); }
+  #sfera-celeste .sky-toggle-pole { --swatch: var(--sky-pole); }
+  #sfera-celeste .sky-swatch.sky-horizon { color: var(--sky-horizon); }
+  #sfera-celeste .sky-toggle-horizon { --swatch: var(--sky-horizon); }
+  #sfera-celeste #sky-horizon-key[hidden] { display: none; }
+  #sfera-celeste .sky-toggle-meridian { --swatch: var(--sky-meridian); }
+  #sfera-celeste .sky-toggle-equator { --swatch: var(--sky-equator); }
+  #sfera-celeste .sky-key span { display: inline-flex; gap: .45em; align-items: center; }
+  #sfera-celeste .sky-swatch { inline-size: 1.15em; border-block-start: 2px solid currentColor; }
+  #sfera-celeste .sky-below { border-block-start-style: dashed; }
+  #sfera-celeste [data-color="horizon"] { color: var(--sky-horizon); }
+  #sfera-celeste [data-color="meridian"] { color: var(--sky-meridian); }
+  #sfera-celeste [data-color="equator"] { color: var(--sky-equator); }
+  #sfera-celeste .sky-palette { display: none; }
+  #sfera-celeste [data-color="ink"] { color: var(--foreground, currentColor); }
+  #sfera-celeste [data-color="muted"] { color: var(--muted-foreground, currentColor); }
+  #sfera-celeste [data-color="background"] { color: var(--background, Canvas); }
+  #sfera-celeste [data-color="pole"] { color: var(--sky-pole); }
+  #sfera-celeste [data-color="star"] { color: var(--sky-star); }
+  #sfera-celeste [data-color="sphereLight"] { color: var(--sphere-light); }
+  #sfera-celeste [data-color="sphereMid"] { color: var(--sphere-mid); }
+  #sfera-celeste [data-color="sphereShadow"] { color: var(--sphere-shadow); }
+  #sfera-celeste [data-color="earthEdge"] { color: var(--earth-edge); }
+  #sfera-celeste [data-color="gaze"] { color: var(--earth-gaze); }
+  #sfera-celeste .sky-descriptions {
+    min-inline-size: 0;
+    margin-block-start: .4rem;
+    border-block-start: 1px solid var(--border);
+    padding-block-start: .35rem;
+    text-align: start;
+  }
+  #sfera-celeste .sky-descriptions h2 {
+    margin: 0 0 .25rem;
+    font-size: .88rem;
+    font-weight: 650;
+  }
+  #sfera-celeste #sky-description-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    align-content: start;
+    gap: .45rem .8rem;
+    max-block-size: min(18dvh, 9.5rem);
+    margin: 0;
+    padding: .1rem .25rem .25rem .1rem;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    overscroll-behavior: contain;
+    font-size: .85rem;
+  }
+  #sfera-celeste #sky-description-list > div {
+    border-inline-start: 2px solid var(--border);
+    padding-inline-start: .5rem;
+  }
+  #sfera-celeste #sky-description-list > div[data-highlighted] { border-color: var(--active); }
+  #sfera-celeste #sky-description-list dt { font-weight: 650; }
+  #sfera-celeste #sky-description-list dd { margin: 0; color: var(--muted-foreground); }
+  @media (max-width: 720px) and (orientation: portrait), (max-width: 630px) {
+    #sfera-celeste #sky-description-list { max-block-size: min(11dvh, 5.4rem); }
+  }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('sfera-celeste');
+  const get = id => root.querySelector('#sky-' + id);
+  const canvas = root.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const latitude = get('lat');
+  const time = get('time');
+  const focus = get('focus');
+  const view = get('view');
+  const places = [...root.querySelectorAll('[data-lat]')];
+  const toggles = [...root.querySelectorAll('[data-reference]')];
+  const facingButtons = [...root.querySelectorAll('[data-facing]')];
+  const visible = new Set(toggles.map(button => button.dataset.reference));
+  const focusOptions = [...focus.options];
+  const descriptionList = get('description-list');
+  const descriptionLabels = focusOptions.filter(option => option.value !== 'all')
+    .map(option => [option.value, option.textContent]);
+  const descriptionEntries = new Map(descriptionLabels.map(([key, label]) => {
+    const row = document.createElement('div');
+    row.dataset.description = key;
+    const title = document.createElement('dt');
+    title.textContent = label;
+    const text = document.createElement('dd');
+    row.append(title, text);
+    return [key, { row, text }];
+  }));
+
+  const isVisible = key => key === 'cardinal' || visible.has(key);
+  const probes = [...root.querySelectorAll('[data-color]')];
+  const radians = Math.PI / 180;
+  const tau = 2 * Math.PI;
+  const east = [1, 0, 0], north = [0, 1, 0], up = [0, 0, 1];
+  // Maschera delle terre emerse da Natural Earth 1:110m, a 1° per pixel.
+  const landMask = Uint8Array.from(atob('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADg/wEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA/v8/AOD//z8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD+///D/////5//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAH/j/+//////8PAAAAgB0AAHgAAAAAAD8AAAAAAAAAAAAAAAAAAAAAAAAAAOD//wP8//////8BAACAfx4AAAAAAAAAAP4AAAAAAAAAAAAAAAAAAAAAAAA4+I73//n///////8AAAAAfwAAAAAAAAAAAAAfAAAAAAAAAAAAAAAAAAAAAOAQACDwP4D///////8BAAAAPAQAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAADzAgPP5H8D//////38AAAAAAAAAAAAA4AEAAAD+DwAAAAAAAAAAAAAAAAAAAIC/g7PfBwAA/v////8AAAAAAAAAAADgBwAAwP//PwAA4B8AAAAAAAAAAAAAAAAMAAD8AgAA+P////8AAAAAAAAAAABwAAAA/P//AwAAAAAAAAAAAAAAAAAAAP8Ahvc5OwAA8P///38AAAAAAAAAAAAcAADg////34cHAAcAAAAAAAAAAAAAgN9/xzf8RwAA4P///z8AAAAAAAAAAAAPAB7g//////8fgB8AAAAAAQAAAAAAAO//B3f8/wsA4P///z8AAAAAAAAAAAAPAG////////8f2f8HAAAAAAD4HwAAAAD8H/D4/38A4P///xMAAAAAAPAHAAAAgN//////////////DwAAAAD+///h/4//H+/Bg/8BwP7//w8AAAAAwP8fAAAAj9///////////////88/AeD///////8DB8TPB/4AAP///wAAAAAA8P//AwDjf77/////////////////DwD////////////vh/kPwP//BwAAAAAA/P//H/P//5//////////////////34H8////////////Afw/gP//AQAAAAAA/v+fH////+///////////////////vD///////////9fAPwYgP8PAOA/AAAA/+N/8P//////////////////////QID4///////////Pw/0DAP8HAMAfAACA//F//v////////////////////8/AAP4///////////BBPAHAP4HAAAAAADg//z///////////////////////9/AID///////////8AQ8ABAPwBAAAAAAD8P/7///////////////////////9fAMD//////////z8AwA8AAPgBAAAAAAD+H/7/////////////////////Of8BAID///z//////z8AwD8AAMABAAAAAAD+P/z///////////////////9/wH8AAAD8MwD//////x8AwH8MAAAAAAAAAAD+P2D///////////////////95cAAAAACAAwD8/////38AwP8eAAAAAAAAgAGcH/D//////////////////wEAOAAAAADADgDA/////38AgP8/AAAAAAAAwANAH/T//////////////////wAAfgAAAAAwAAAA//////8PgP8/AAAAAAAAwAFwD/7/////////////////PwAAfwAAAAAGAAAA//////8/wP//AAAAAAAAwAOwA/7/////////////////DwCAPwAAAIAAAAAA/v//////8///BwAAAAAAOAcgcP//////////////////HwAAHwAAAAAAAACA+P//////4///DwAAAAAAOA74/////////////////////wUADwAAAAAAAAAA8P//////4///DwAAAAAAGD///////////////////////wUAAwAAAAAAAAAA8P//////7///FwAAAAAAAB///////////////////////wUAAgAAAAAAAAAA0P//////////DAAAAAAAgOH//////////////////////w0AAAAAAAAAAAAAYP////////8xLAAAAAAAAPz//////////////////////wwAAAAAAAAAAAAAAP7//////38HfgAAAAAAgP///////////////////////wQAAAAAAAAAAAAAAP3///////8HUAAAAAAAAP7/////////////////////fwQAAAAAAAAAAAAAAP////////+XAAAAAAAAAPz///93/D/+////////////PwwAAAAAAAAAAAAAAP////////9/AAAAAAAAAPj//f9j/g/+////////////HwAAAAAAAAAAAAAAAP////////8MAAAAAAAAAPj/+P8B/Mf/////////////DwQAAAAAAAAAAAAAAP///////z8AAAAAAAAAcPzH8/8A8I//////////////Bx4AAAAAAAAAAAAAAP///////x8AAAAAAAAA+H+Aw/8AwA/+//////////9/AA8AAAAAAAAAAAAAAP///////x8AAAAAAAAA+D8Aj//w4R/8//////////8/AAAAAAAAAAAAAAAAAP///////wMAAAAAAAAA+B8wuE/+/z/+/////////98fAAMAAAAAAAAAAAAAAP///////wMAAAAAAAAA+A8wEMf//x/+/////////0cOAAMAAAAAAAAAAAAAAP7//////wEAAAAAAAAA+A8AAI7//x/8/////////wMOAAEAAAAAAAAAAAAAAP7//////wAAAAAAAAAA+AcABob//z/8/////////zccwAEAAAAAAAAAAAAAAPz//////wAAAAAAAAAAQOB/AAQ2/////////////x8c8AEAAAAAAAAAAAAAAPj//////wAAAAAAAAAAQPx/AAAA/////////////w8Y/gEAAAAAAAAAAAAAAPD/////fwAAAAAAAAAA4P8/AAAA/////////////w+EGwAAAAAAAAAAAAAAAMD/////HwAAAAAAAAAA8P9/AACA/////////////x/AAwAAAAAAAAAAAAAAAID/////DwAAAAAAAAAA+P//BwaA/////////////x/AAAAAAAAAAAAAAAAAAID9////BwAAAAAAAAAA/P//D3+E/////////////z9AAAAAAAAAAAAAAAAAAAD5////BwAAAAAAAAAA/P//f////////////////x8AAAAAAAAAAAAAAAAAAADy/x8GBgAAAAAAAAAA/P/////v/8///////////z8AAAAAAAAAAAAAAAAAAAD0/w8ABgAAAAAAAAAA/v////+//4///////////z8AAAAAAAAAAAAAAAAAAADu/wcADgAAAAAAAACA//////8f/x/+/////////x8AAAAAAAAAAAAAAAAAAACI/wcALAAAAAAAAADA//////8//z/g/////////w8AAAAAAAAAAAAAAAAAAACQ/wcACAAAAAAAAADg//////9//r+A/////////wcAAAAAAAAAAAAAAAAAAAAQ/wMAAAAAAAAAAADg//////9//n8cgP///////ycAAAAAAAAAAAAAAAAAAAAA/gMAAAAAAAAAAADw////////+P9/AP///////xEAAAAAAAAAAAAAAAAAAAAA/AMAHQAAAAAAAADw////////+P//APz/f///fxAAAAAAAAAAAAAAAAAAAAAA+AcAYAAAAAAAAAD4////////+f9/APz/B///BgAAAAAAAAAAAAAAAAAAAAAA/AccgAEAAAAAAADw////////8f9/AOD/B/5/AAAAAAAAAAAAAAAAAQAAAAAA+A8eADgAAAAAAADw////////4f8/AOD/Afw/BgAAAAAAAAAAAAAAAAAAAAAA8J8PAPwCAAAAAADw////////4/8fAOD/APw/AgAAAAAAAAAAAAAAAAAAAAAAgP8PAAAAAAAAAADw////////x/8HAOB/APx/ADAAAAAAAAAAAAAAAAAAAAAAAP4PAAAAAAAAAAD4////////h/8BAOA/APz/ADAAAAAAAAAAAAAAAAAAAAAAAID/AAAAAAAAAAD4////////j/8AAMAPAMD/ATAAAAAAAAAAAAAAAAAAAAAAAAD/AQAAAAAAAAD4////////nx8AAMAPAMD/ATAAAAAAAAAAAAAAAAAAAAAAAAD8AAAAAAAAAAD4////////vwcAAIAPAMD/AcAAAAAAAAAAAAAAAAAAAAAAAADgAQAAAAAAAAD4////////fwAAAIAPAMD8AQABAAAAAAAAAAAAAAAAAAAAAADAAAgAAAAAAADw////////f2AAAAAPAID4AUACAAAAAAAAAAAAAAAAAAAAAADAAe9TAAAAAADg/////////34AAAAPAEBwAAgAAAAAAAAAAAAAAAAAAAAAAAAAE+9/AAAAAADA/////////38AAAAXAEAgAAQCAAAAAAAAAAAAAAAAAAAAAAAAz///AAAAAACA/////////z8AAAASAMAAAIACAAAAAAAAAAAAAAAAAAAAAAAAyP//AQAAAACA/////////z8AAAAwAIAAAEAHAAAAAAAAAAAAAAAAAAAAAAAAgP//AwAAAAAA/v///////x8AAAAwAAADAAMBAAAAAAAAAAAAAAAAAAAAAAAAwP//fwAAAAAA/A/+/////x8AAAAAAAAHAAcAAAAAAAAAAAAAAAAAAAAAAAAAgP///wAAAAAAEAD8/////w8AAAAAADAGwAcAAAAAAAAAAAAAAAAAAAAAAAAAgP///wEAAAAAAADA/////wcAAAAAAGAG4AEAAAAAAAAAAAAAAAAAAAAAAAAA4P///wEAAAAAAADA/////wMAAAAAAMAM+AMAAAAAAAAAAAAAAAAAAAAAAAAA4P///wMAAAAAAADg/////wEAAAAAAIAL/gMQAAAAAAAAAAAAAAAAAAAAAAAA8P///wMAAAAAAADg////fwAAAAAAAIAH/vMQAAAAAAAAAAAAAAAAAAAAAAAA8P///wcAAAAAAADg////PwAAAAAAAAAP/gMAAQAAAAAAAAAAAAAAAAAAAAAA+P///38AAAAAAADg////PwAAAAAAAAAO/DmAAwAAAAAAAAAAAAAAAAAAAAAA+P///38BAAAAAADA////HwAAAAAAAAA+/DkA8gAAAAAAAAAAAAAAAAAAAAAA8P////8fAAAAAACA////DwAAAAAAAAA8wChE/gcAAAAAAAAAAAAAAAAAAAAA+P////8/AAAAAACA////BwAAAAAAAAA4AEAA8B8AAAAAAAAAAAAAAAAAAAAA+P//////AQAAAAAA////BwAAAAAAAAAwAEAAxD8NAAAAAAAAAAAAAAAAAAAA+P//////AQAAAAAA////BwAAAAAAAADAAQAAxP+AAAAAAAAAAAAAAAAAAAAA8P//////AQAAAAAA/v//BwAAAAAAAACAHwAAwH8ABAAAAAAAAAAAAAAAAAAA4P//////AQAAAAAA/v//BwAAAAAAAAAAQFYEAMcAAAAAAAAAAAAAAAAAAAAA4P//////AAAAAAAA/v//DwAAAAAAAAAAAAgBAIABMAAAAAAAAAAAAAAAAAAAwP//////AAAAAAAA/v//DwAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAgP////9/AAAAAAAA/P//DwAAAAAAAAAAAAAAAQQAAAAAAAAAAAAAAAAAAAAAgP////8/AAAAAAAA/v//HyAAAAAAAAAAAACAHwQAAAAAAAAAAAAAAAAAAAAAAP////8fAAAAAAAA/v//HyAAAAAAAAAAAADADwwAAAAAAAAAAAAAAAAAAAAAAP////8fAAAAAAAA////HzAAAAAAAAAAAADsDxwAAAAAAAAAAAAAAAAAAAAAAP7///8fAAAAAAAA////DzgAAAAAAAAAAAD/DxwAAAAAAAAAAAAAAAAAAAAAAPj///8fAAAAAAAA////Dz8AAAAAAAAAAAD/Pz4AAAiAAAAAAAAAAAAAAAAAAOD///8fAAAAAAAA////Ax8AAAAAAAAAAMD//z4AAABAAAAAAAAAAAAAAAAAAMD///8PAAAAAAAA////AB8AAAAAAAAAAMD//z8AAAAAAAAAAAAAAAAAAAAAAMD///8PAAAAAAAA/v9/AB8AAAAAAAAAAOD//38AAAAAAAAAAAAAAAAAAAAAAMD///8PAAAAAAAA/v9/AB8AAAAAAAAAAPz///8BAAEAAAAAAAAAAAAAAAAAAMD///8HAAAAAAAA/P9/gA8AAAAAAAAAgP////8BAAIAAAAAAAAAAAAAAAAAAMD///8DAAAAAAAA/P//gA8AAAAAAAAAwP////8DAAAAAAAAAAAAAAAAAAAAAMD//38AAAAAAAAA/P9/AA8AAAAAAAAAwP////8HAAAAAAAAAAAAAAAAAAAAAOD//x8AAAAAAAAA+P9/AAcAAAAAAAAA4P////8PAAAAAAAAAAAAAAAAAAAAAOD//w8AAAAAAAAA+P8fAAIAAAAAAAAAwP////8fAAAAAAAAAAAAAAAAAAAAAOD//wcAAAAAAAAA+P8fAAAAAAAAAAAA4P////8fAAAAAAAAAAAAAAAAAAAAAOD//wcAAAAAAAAA+P8fAAAAAAAAAAAAwP////8fAAAAAAAAAAAAAAAAAAAAAOD//wcAAAAAAAAA8P8PAAAAAAAAAAAAgP////8/AAAAAAAAAAAAAAAAAAAAAOD//wMAAAAAAAAA4P8HAAAAAAAAAAAAgP////8fAAAAAAAAAAAAAAAAAAAAAPD//wMAAAAAAAAA4P8HAAAAAAAAAAAAgP////8fAAAAAAAAAAAAAAAAAAAAAPD//wEAAAAAAAAAwP8DAAAAAAAAAAAAAP////8fAAAAAAAAAAAAAAAAAAAAAOD//wAAAAAAAAAAwP8BAAAAAAAAAAAAAP8D/P8PAAAAAAAAAAAAAAAAAAAAAPD/fwAAAAAAAAAAwH8AAAAAAAAAAAAAgP8A2P8HAAAAAAAAAAAAAAAAAAAAAPD/OwAAAAAAAAAAgAEAAAAAAAAAAAAAAAcA6P8HAAAAAAAAAAAAAAAAAAAAAPj/BwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwP8DAAACAAAAAAAAAAAAAAAAAPj/BwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8DAAAEAAAAAAAAAAAAAAAAAPz/BwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8DAAAIAAAAAAAAAAAAAAAAAPj/AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGgAAAA4AAAAAAAAAAAAAAAAAPg/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAPw/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAPwHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAAALAAAAAAAAAAAAAAAAAPwfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAIADAAAAAAAAAAAAAAAAAPgHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAMABAAAAAAAAAAAAAAAAAPwHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAP4BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAAAAAAAAAAAP4BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAP4DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH6AAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAAAIAfAAAAAAAeeADADwAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAPD/AADA/////////z8AAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAgP///wH4//////////8DAAAAAAAAAAAAAAAAAAAAADAfAAAAAAAAAAAAAADw8////wP+////////////AwAAAAAAAAAAAAAAAAAAAHA/AAAAAAAAAAA8//P//////+D/////////////HwAAAAAAAAAAAAAAAAAAAP5+AAAAAAAA5v////////////D//////////////38AAAAAAAAAAAAAAAAAAAB+AAAAAACA/////////////////////////////38AAAAAAAAAYAYA4ON/OPh/AAAAAADw/////////////////////////////x8AAAAAAADwv/MXgP////8fAAAAAADw/////////////////////////////wMAAAAAAPz///////////8HAAAAAAD+/////////////////////////////wAAAAAAAPz//////////z8AAAAAAP///////////////////////////////wAAAADA/////////////wEAAAAA8P///////////////////////////////wAAAACH////////////PwAAAPgA/////////////////////////////////wcAAAAcgP//////////fwAAAP4BwP//////////////////////////////HwAAAAAAAP7//////////wf8wD8AwP//////////////////////////////DwAAAAAA/v////////////8HAAD4////////////////////////////////HwAAAAAA+P//////////////4f///////////////////////////////////wAAAAAA/P///////////////////////////////////////////////////x8A3x8AAP7///////////////////////////////////////////////////8/////f///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////'), digit => digit.charCodeAt(0));
+  const earthRadius = .32;
+  const earthCenter = [0, 0, -earthRadius];
+  const earthImage = document.createElement('canvas');
+  const textureSize = 144;
+  earthImage.width = earthImage.height = textureSize;
+  const earthCtx = earthImage.getContext('2d');
+  const earthPixels = earthCtx.createImageData(textureSize, textureSize);
+  const directions = {
+    N: { point: north, name: 'Nord' },
+    S: { point: [0, -1, 0], name: 'Sud' },
+    E: { point: east, name: 'Est' },
+    O: { point: [-1, 0, 0], name: 'Ovest' }
+  };
+  const storageKey = 'simulatore-sfera-celeste-v1:' + location.pathname;
+  const camera = { perspective: [135, 19], meridian: [90, 0], overhead: [180, 90] };
+  const decimal = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 1 });
+  const catalog = [
+    { name: 'Acrux', ra: 186.6496, dec: -63.0991 },
+    { name: 'Gacrux', ra: 187.7915, dec: -57.1132 },
+    { name: 'Imai', ra: 183.7863, dec: -58.7489 },
+    { name: 'Mimosa', ra: 191.9303, dec: -59.6888 }
+  ];
+  const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+  const scale = (point, factor) => point.map(value => value * factor);
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const combine = (a, b, x, y) => a.map((value, i) => value * x + b[i] * y);
+  const circle = (a, b) => Array.from({ length: 241 }, (_, i) => {
+    const angle = i * tau / 240;
+    return combine(a, b, Math.cos(angle), Math.sin(angle));
+  });
+  const vectorAt = (ra, dec, phi, sidereal) => {
+    const h = (sidereal * 15 - ra) * radians;
+    const d = dec * radians;
+    const c = Math.cos(d) * Math.cos(h);
+    const s = Math.sin(d);
+    return [-Math.cos(d) * Math.sin(h), Math.cos(phi)*s - Math.sin(phi)*c,
+      Math.sin(phi)*s + Math.cos(phi)*c];
+  };
+  const above = p => p[2] > 1e-8;
+  const below = p => p[2] < -1e-8;
+  const altitude = p => Math.asin(clamp(p[2], -1, 1)) / radians;
+  const angleLabel = value => decimal.format(Math.abs(value) < .05 ? 0 : value) + '°';
+  const positionLabel = p => above(p) ? 'sopra l’orizzonte' : below(p) ? 'sotto l’orizzonte' : 'sull’orizzonte';
+
+  let yaw = camera.perspective[0];
+  let pitch = camera.perspective[1];
+  let facing = 'N';
+  let longitude = 12.5;
+  let pending = 0;
+  let drag = null;
+
+  function model() {
+    const phi = Number(latitude.value) * radians;
+    const sidereal = Number(time.value);
+    const pole = [0, Math.cos(phi), Math.sin(phi)];
+    const polaris = vectorAt(37.9546, 89.2641, phi, sidereal);
+    const crux = catalog.map(star => vectorAt(star.ra, star.dec, phi, sidereal));
+    return { pole, polaris, crux, equator: [0, -Math.sin(phi), Math.cos(phi)] };
+  }
+
+  function drawEarth(radius, center, horizontal, vertical, eye) {
+    const phi = Number(latitude.value) * radians;
+    const cosLat = Math.cos(phi), sinLat = Math.sin(phi);
+    const pixels = earthPixels.data;
+    const half = textureSize / 2;
+    for (let row = 0; row < textureSize; row++) {
+      const y = 1 - (row + .5) / half;
+      for (let col = 0; col < textureSize; col++) {
+        const x = (col + .5) / half - 1;
+        const distance = Math.hypot(x, y);
+        const offset = (row * textureSize + col) * 4;
+        if (distance >= 1) {
+          pixels[offset + 3] = 0;
+          continue;
+        }
+        const depth = Math.sqrt(1 - distance * distance);
+        const e = x*horizontal[0] + y*vertical[0] + depth*eye[0];
+        const n = x*horizontal[1] + y*vertical[1] + depth*eye[1];
+        const u = x*horizontal[2] + y*vertical[2] + depth*eye[2];
+        const lat = Math.asin(clamp(n*cosLat + u*sinLat, -1, 1)) / radians;
+        const lon = Math.atan2(e, u*cosLat - n*sinLat) / radians + longitude;
+        const atlasCol = Math.floor(((lon + 180) % 360 + 360) % 360);
+        const atlasRow = clamp(Math.floor(90 - lat), 0, 179);
+        const index = atlasRow * 360 + atlasCol;
+        const isLand = (landMask[index >> 3] & (1 << (index & 7))) !== 0;
+        const light = .52 + .50 * Math.max(0, -.38*x + .45*y + .80*depth);
+        const base = !isLand ? oceanColor : lat < -61 ? iceColor : landColor;
+        pixels[offset] = base[0] * light;
+        pixels[offset + 1] = base[1] * light;
+        pixels[offset + 2] = base[2] * light;
+        pixels[offset + 3] = 255 * Math.min(1, (1 - distance) * half);
+      }
+    }
+    earthCtx.putImageData(earthPixels, 0, 0);
+    const [x, y] = center;
+    ctx.drawImage(earthImage, x - radius, y - radius, radius * 2, radius * 2);
+  }
+
+  const oceanColor = [61, 143, 205];
+  const landColor = [146, 180, 103];
+  const iceColor = [230, 240, 246];
+
+  function pointOnEarth(direction, angle) {
+    return combine(direction, up, earthRadius * Math.sin(angle), earthRadius * (Math.cos(angle) - 1));
+  }
+
+  function draw() {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height) return;
+    const density = Math.min(window.devicePixelRatio || 1, 2);
+    const pixelWidth = Math.round(width * density);
+    const pixelHeight = Math.round(height * density);
+    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+    ctx.setTransform(density, 0, 0, density, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+
+    const colors = Object.fromEntries(probes.map(el => [el.dataset.color, getComputedStyle(el).color]));
+    const style = getComputedStyle(root);
+    const fontSize = Math.max(11, parseFloat(style.fontSize) || 14);
+    ctx.font = '500 ' + fontSize + 'px ' + style.fontFamily;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    const cx = width / 2;
+    const cy = height / 2;
+    const labelMargin = width < 450 ? 62 : 92;
+    const radius = Math.max(1, Math.min((width - labelMargin) / 2, (height - 36) / 2));
+    const y = yaw * radians, p = pitch * radians;
+    const right = [-Math.cos(y), Math.sin(y), 0];
+    const vertical = [-Math.sin(y)*Math.sin(p), -Math.cos(y)*Math.sin(p), Math.cos(p)];
+    const eye = [Math.sin(y)*Math.cos(p), Math.cos(y)*Math.cos(p), Math.sin(p)];
+    const project = point => [cx + radius * dot(point, right), cy - radius * dot(point, vertical)];
+    const figureHeight = Math.max(.44, Math.cos(p));
+    const highlight = focus.value;
+    const emphasis = key => highlight === 'all' || highlight === key ? 1 : .33;
+    const { pole, polaris, crux, equator } = model();
+
+    function stroke(points, color, width, opacity, dash = []) {
+      ctx.globalAlpha = opacity;
+      ctx.strokeStyle = colors[color];
+      ctx.lineWidth = width;
+      ctx.setLineDash(dash);
+      ctx.beginPath();
+      points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+    }
+
+    function curve(points, key, color, isFront) {
+      let run = [];
+      let runStyle = '';
+      function flush() {
+        if (run.length < 2) return;
+        const under = runStyle === 'below';
+        const opacity = isFront ? (under ? .72 : 1) : (under ? .46 : .62);
+        stroke(run, color, key === highlight ? 3 : 1.9, opacity * emphasis(key), under ? [5, 5] : []);
+      }
+      for (let i = 1; i < points.length; i++) {
+        const a = points[i-1], b = points[i];
+        const mid = combine(a, b, .5, .5);
+        const segment = (dot(mid, eye) >= -1e-8) !== isFront ? '' : below(mid) ? 'below' : 'above';
+        if (segment !== runStyle) {
+          flush();
+          run = segment ? [project(a)] : [];
+          runStyle = segment;
+        }
+        if (segment) run.push(project(b));
+      }
+      flush();
+    }
+
+    const shading = ctx.createRadialGradient(cx - radius * .37, cy - radius * .43,
+      radius * .035, cx, cy, radius);
+    shading.addColorStop(0, colors.sphereLight);
+    shading.addColorStop(.58, colors.sphereMid);
+    shading.addColorStop(1, colors.sphereShadow);
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, tau);
+    ctx.fillStyle = shading;
+    ctx.fill();
+    ctx.globalAlpha = .32;
+    ctx.lineWidth = .85;
+    ctx.strokeStyle = colors.muted;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    const horizon = circle(east, north);
+    const rings = [
+      { key: 'meridian', points: circle(north, up) },
+      { key: 'equator', points: circle(equator, east) },
+      { key: 'horizon', points: horizon }
+    ].filter(ring => isVisible(ring.key));
+    const axes = [
+      ['zenith', up, 'muted', .34],
+      ['nadir', scale(up, -1), 'muted', .34],
+      ['northPole', pole, 'pole', .48],
+      ['southPole', scale(pole, -1), 'pole', .48]
+    ];
+    for (const [key, point, color, opacity] of axes) {
+      if (visible.has(key)) stroke([[cx, cy], project(point)], color, 1, opacity * emphasis(key), [2, 5]);
+    }
+    for (const ring of rings) curve(ring.points, ring.key, ring.key, false);
+    if (visible.has('horizon')) {
+      ctx.beginPath();
+      horizon.map(project).forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.closePath();
+      ctx.fillStyle = colors.horizon;
+      ctx.globalAlpha = .07 * emphasis('horizon');
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    for (const ring of rings) curve(ring.points, ring.key, ring.key, true);
+    const crossArms = visible.has('crux') ? [[0, 1], [2, 3]] : [];
+    for (const [a, b] of crossArms) {
+      const points = Array.from({ length: 25 }, (_, i) => {
+        const v = combine(crux[a], crux[b], 1-i/24, i/24);
+        return scale(v, 1 / Math.hypot(...v));
+      });
+      curve(points, 'crux', 'star', false);
+      curve(points, 'crux', 'star', true);
+    }
+
+    const globe = project(earthCenter);
+    const globeRadius = earthRadius * radius;
+    const earthAnchor = [globe[0] + .73 * globeRadius, globe[1] + .68 * globeRadius];
+    drawEarth(globeRadius, globe, right, vertical, eye);
+
+    const direction = directions[facing].point;
+    const facingX = dot(direction, right);
+    const arrowStart = project(pointOnEarth(direction, .12));
+    const arrowTip = project(pointOnEarth(direction, .59));
+    const arrowDelta = arrowTip.map((value, i) => value - arrowStart[i]);
+    const arrowLength = Math.hypot(...arrowDelta);
+    if (arrowLength >= 3) {
+      const [dx, dy] = arrowDelta.map(value => value / arrowLength);
+      const headLength = Math.min(7, arrowLength * .48);
+      const headWidth = headLength * .6;
+      const base = [arrowTip[0] - dx * headLength, arrowTip[1] - dy * headLength];
+      const arrow = Array.from({ length: 10 }, (_, i) =>
+        project(pointOnEarth(direction, .12 + i * (.59 - .12) / 9)));
+      const head = [[base[0] + dy * headWidth, base[1] - dx * headWidth], arrowTip,
+        [base[0] - dy * headWidth, base[1] + dx * headWidth]];
+      for (const part of [arrow, head]) {
+        stroke(part, 'background', 4, .9);
+        stroke(part, 'gaze', 2, 1);
+      }
+    }
+
+    function marker(position, color, size, kind, opacity = 1) {
+      const [x, y] = project(position);
+      ctx.beginPath();
+      if (kind === 'star') {
+        for (let i = 0; i < 8; i++) {
+          const a = i * Math.PI / 4 - Math.PI / 2;
+          const r = i % 2 ? size * .37 : size;
+          const px = x+r*Math.cos(a), py = y+r*Math.sin(a);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      } else {
+        ctx.arc(x, y, size, 0, tau);
+      }
+      ctx.fillStyle = below(position) || kind === 'open' ? colors.background : colors[color];
+      ctx.strokeStyle = colors[color];
+      ctx.globalAlpha = opacity;
+      ctx.lineWidth = 1.4;
+      if (kind !== 'open') ctx.fill();
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    const markers = [
+      { key: 'polaris', point: polaris, color: 'star', size: 3.9, kind: 'star', name: 'Polare', side: -1 },
+      { key: 'crux', point: combine(crux[0], crux[1], .5, .5), color: 'star', name: 'Croce del Sud' },
+      { key: 'northPole', point: pole, color: 'pole', size: 5.2, kind: 'open', name: 'Polo N celeste', side: 1 },
+      { key: 'southPole', point: scale(pole, -1), color: 'pole', size: 5.2, kind: 'open', name: 'Polo S celeste' },
+      { key: 'zenith', point: up, color: 'ink', size: 3.2, name: 'Zenit' },
+      { key: 'nadir', point: scale(up, -1), color: 'ink', size: 3.2, name: 'Nadir' },
+      { key: 'observer', point: [0, 0, 0], color: 'ink', name: 'Osservatore' },
+      { key: 'earth', point: [0, 0, 0], color: 'earthEdge', name: 'Terra' },
+      ...Object.entries(directions).map(([name, compass]) => ({
+        key: 'cardinal', point: pointOnEarth(compass.point, .76), color: 'ink', size: 2.5, name
+      }))
+    ].filter(item => item.key === 'observer' || item.key === 'earth' || isVisible(item.key));
+    function labelAnchor(item) {
+      if (item.key === 'observer') return [cx, cy - 14 * figureHeight];
+      if (item.key === 'earth') return earthAnchor;
+      return project(item.point);
+    }
+    const crossPoints = visible.has('crux') ? crux : [];
+    const markerPositions = [
+      ...markers.map(labelAnchor), ...crossPoints.map(project), [cx, cy], [cx, cy - 25 * figureHeight]
+    ];
+    const occupied = [];
+
+    function label(item) {
+      const [px, py] = labelAnchor(item);
+      const textWidth = ctx.measureText(item.name).width;
+      const textHeight = fontSize + 4;
+      const side = item.side || (px < cx ? -1 : 1);
+      const fits = box => box.x >= 3 && box.y >= 3 && box.x + box.w <= width - 3 &&
+        box.y + box.h <= height - 3 && !occupied.some(other =>
+          box.x < other.x+other.w+4 && box.x+box.w+4 > other.x &&
+          box.y < other.y+other.h+3 && box.y+box.h+3 > other.y) &&
+        !markerPositions.some(([x, y]) =>
+          x > box.x-4 && x < box.x+box.w+4 && y > box.y-4 && y < box.y+box.h+4);
+      const candidates = [0, -1, 1, -2, 2, -3, 3].flatMap(row => [side, -side].map(dir => ({
+        x: px + (dir === 1 ? 12 : -textWidth-12),
+        y: py + row * textHeight - textHeight / 2,
+        w: textWidth,
+        h: textHeight
+      })));
+      const centered = [-1, 1, -2, 2, -3, 3].map(row => ({
+        x: clamp(px-textWidth/2, 4, width-textWidth-4),
+        y: py+row*textHeight-textHeight/2, w: textWidth, h: textHeight
+      }));
+      const box = [...candidates.slice(0, 2), ...centered.slice(0, 2),
+        ...candidates.slice(2), ...centered.slice(2)].find(fits);
+      if (!box) return;
+      occupied.push(box);
+      const active = highlight === item.key;
+      const opacity = highlight === 'all' || active || item.key === 'earth' ? 1 : .76;
+      const endX = clamp(px, box.x-3, box.x+box.w+3);
+      const endY = clamp(py, box.y+3, box.y+box.h-3);
+      stroke([[px, py], [endX, endY]], item.color, 1, .64*opacity, below(item.point) ? [2, 3] : []);
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = colors.background;
+      ctx.strokeText(item.name, box.x, box.y+box.h/2);
+      ctx.fillStyle = active ? colors[item.color] : colors.ink;
+      ctx.globalAlpha = opacity;
+      ctx.fillText(item.name, box.x, box.y+box.h/2);
+      ctx.globalAlpha = 1;
+    }
+
+    function drawMarker(item) {
+      if (item.size) marker(item.point, item.color, item.size, item.kind, emphasis(item.key));
+    }
+    const selected = markers.find(item => item.key === highlight);
+    const polarisMarker = markers.find(item => item.key === 'polaris');
+    for (const item of markers) {
+      if (item !== selected && item !== polarisMarker) drawMarker(item);
+    }
+    if (polarisMarker && polarisMarker !== selected) drawMarker(polarisMarker);
+    if (selected) drawMarker(selected);
+    crossPoints.forEach((point, i) => marker(point, 'star', i === 0 ? 2.8 : 2.25, '', emphasis('crux')));
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(1, figureHeight);
+    const armSpan = 6 - 2.5 * Math.abs(facingX);
+    ctx.beginPath();
+    ctx.moveTo(-armSpan, -14);
+    ctx.lineTo(0, -18);
+    ctx.lineTo(armSpan, -14);
+    ctx.moveTo(0, -18);
+    ctx.lineTo(0, -9);
+    ctx.lineTo(-4, 0);
+    ctx.moveTo(0, -9);
+    ctx.lineTo(4, 0);
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = colors.background;
+    ctx.stroke();
+    ctx.lineWidth = 2.8;
+    ctx.strokeStyle = colors.ink;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, -24, 3.6, 0, tau);
+    ctx.fillStyle = colors.ink;
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = colors.background;
+    ctx.stroke();
+    if (Math.abs(facingX) > .45) {
+      ctx.beginPath();
+      ctx.arc(Math.sign(facingX) * 3.4, -23.5, 1.4, 0, tau);
+      ctx.fill();
+    }
+    ctx.restore();
+    if (highlight === 'crux') {
+      crux.forEach((point, i) => label({ key: 'crux', point, color: 'star', name: catalog[i].name }));
+    }
+    for (const item of markers) {
+      if (item.key === highlight) label(item);
+    }
+    for (const item of markers) {
+      if (item.key === 'cardinal' && item.key !== highlight) label(item);
+    }
+    for (const item of markers) {
+      if (item.key !== 'cardinal' && item.key !== highlight) label(item);
+    }
+  }
+
+  function scheduleDraw() {
+    if (pending) return;
+    pending = requestAnimationFrame(() => { pending = 0; draw(); });
+  }
+
+  function updateFacing() {
+    for (const button of facingButtons) {
+      button.setAttribute('aria-pressed', button.dataset.facing === facing);
+    }
+    canvas.setAttribute('aria-label',
+      'Sfera celeste tridimensionale con l’osservatore sulla superficie della Terra, rivolto verso ' + directions[facing].name);
+    scheduleDraw();
+  }
+
+  function updateDescriptions(details) {
+    for (const [key, { row, text }] of descriptionEntries) {
+      if (!isVisible(key)) {
+        row.remove();
+        continue;
+      }
+      if (text.textContent !== details[key]) text.textContent = details[key];
+      row.toggleAttribute('data-highlighted', focus.value === key);
+      if (row.parentElement !== descriptionList) descriptionList.append(row);
+    }
+  }
+
+  function revealDescription(key) {
+    const row = descriptionEntries.get(key)?.row;
+    if (row?.parentElement !== descriptionList) return;
+    const listBox = descriptionList.getBoundingClientRect();
+    const rowBox = row.getBoundingClientRect();
+    if (rowBox.top < listBox.top || rowBox.bottom > listBox.bottom) {
+      descriptionList.scrollTop += rowBox.top - listBox.top;
+    }
+  }
+
+  function update() {
+    updateFacing();
+    get('horizon-key').hidden = !visible.has('horizon');
+    for (const button of toggles) {
+      button.setAttribute('aria-pressed', visible.has(button.dataset.reference));
+    }
+    if (focus.value !== 'all' && !isVisible(focus.value)) focus.value = 'all';
+    for (const option of focusOptions) {
+      option.disabled = option.value !== 'all' && !isVisible(option.value);
+    }
+    const lat = Number(latitude.value);
+    const minutes = Math.round(Number(time.value) * 60);
+    const { pole, polaris, crux } = model();
+    const latText = angleLabel(Math.abs(lat)) + (lat > 0 ? ' N' : lat < 0 ? ' S' : '');
+    const timeText = Math.floor(minutes / 60) + ' h ' + String(minutes % 60).padStart(2, '0') + ' min';
+    get('lat-value').value = latText;
+    get('time-value').value = timeText;
+    latitude.setAttribute('aria-valuetext', latText);
+    time.setAttribute('aria-valuetext', timeText);
+    places.forEach(button => button.setAttribute('aria-pressed', Number(button.dataset.lat) === lat));
+    const south = scale(pole, -1);
+    const visibleStars = crux.filter(above).length;
+    const thresholdStars = crux.filter(point => !above(point) && !below(point)).length;
+    const crossStatus = visibleStars + ' stelle su 4 sopra l’orizzonte' +
+      (thresholdStars ? ' · ' + thresholdStars + ' sull’orizzonte' : '') + '.';
+    const details = {
+      polaris: 'Stella dell’Orsa Minore, a circa 0,74° dal polo nord celeste. Altezza ' + angleLabel(altitude(polaris)) +
+        ' · ' + positionLabel(polaris) + '.',
+      crux: 'Quattro stelle del cielo australe. Prolunga l’asse da Gacrux verso Acrux per trovare la direzione del polo sud celeste. ' + crossStatus,
+      northPole: 'Punto in cui il prolungamento verso nord dell’asse terrestre incontra la sfera celeste. Altezza ' + angleLabel(altitude(pole)) +
+        ' · ' + positionLabel(pole) + '.',
+      southPole: 'Punto in cui il prolungamento verso sud dell’asse terrestre incontra la sfera celeste. Altezza ' + angleLabel(altitude(south)) +
+        ' · ' + positionLabel(south) + '.',
+      zenith: 'Punto direttamente sopra l’osservatore, a +90° di altezza.',
+      nadir: 'Punto direttamente sotto l’osservatore, a −90° di altezza.',
+      horizon: 'Cerchio di altezza 0°, dove il piano orizzontale dell’osservatore incontra la sfera celeste.',
+      cardinal: 'N indica il Nord, E l’Est, S il Sud e O l’Ovest intorno all’osservatore.',
+      meridian: 'Cerchio che passa per zenit, nadir e i due poli celesti. Incontra l’orizzonte nei punti N e S.',
+      equator: 'Proiezione dell’equatore terrestre sulla sfera celeste · inclinazione sull’orizzonte ' +
+        angleLabel(90 - Math.abs(lat)) + '.'
+    };
+    updateDescriptions(details);
+    scheduleDraw();
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({
+        modelContent: {
+          latitudine: +latitude.value, tempoSiderale: +time.value, riferimento: focus.value,
+          nascosti: toggles.map(button => button.dataset.reference).filter(key => !visible.has(key))
+        },
+        privateContent: { yaw, pitch, view: view.value, facing, longitude }
+      }));
+    } catch {
+      // The simulator also runs when the browser blocks local storage.
+    }
+  }
+
+  function restore(state) {
+    const values = state?.modelContent;
+    const angle = state?.privateContent;
+    if (Object.hasOwn(directions, angle?.facing)) facing = angle.facing;
+    if (Number.isFinite(angle?.longitude)) longitude = angle.longitude;
+    if (Array.isArray(values?.nascosti)) {
+      for (const key of values.nascosti) visible.delete(key);
+    }
+    if (Number.isFinite(values?.latitudine)) latitude.value = values.latitudine;
+    if (Number.isFinite(values?.tempoSiderale)) time.value = values.tempoSiderale;
+    if (focusOptions.some(option => option.value === values?.riferimento)) focus.value = values.riferimento;
+    if (Number.isFinite(angle?.yaw) && Number.isFinite(angle?.pitch)) {
+      yaw = angle.yaw % 360;
+      pitch = clamp(angle.pitch, -90, 90);
+      view.value = Object.hasOwn(camera, angle.view) ? angle.view : 'custom';
+    }
+    update();
+  }
+
+  for (const input of [latitude, time]) {
+    input.addEventListener('input', update);
+    input.addEventListener('change', save);
+  }
+  focus.addEventListener('change', () => {
+    update();
+    revealDescription(focus.value);
+    save();
+  });
+  for (const button of places) button.addEventListener('click', () => {
+    latitude.value = button.dataset.lat;
+    longitude = Number(button.dataset.lon);
+    update();
+    save();
+  });
+  for (const button of toggles) button.addEventListener('click', () => {
+    const key = button.dataset.reference;
+    const enabled = !visible.delete(key);
+    if (enabled) visible.add(key);
+    update();
+    if (enabled) revealDescription(key);
+    save();
+  });
+  for (const button of facingButtons) button.addEventListener('click', () => {
+    facing = button.dataset.facing;
+    updateFacing();
+    save();
+  });
+  view.addEventListener('change', () => {
+    if (!Object.hasOwn(camera, view.value)) return;
+    [yaw, pitch] = camera[view.value];
+    scheduleDraw();
+    save();
+  });
+  canvas.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (event.pointerId !== drag?.id) return;
+    yaw = (yaw - (event.clientX - drag.x)*.55) % 360;
+    pitch = clamp(pitch + (event.clientY - drag.y)*.5, -90, 90);
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+    view.value = 'custom';
+    scheduleDraw();
+  });
+  canvas.addEventListener('lostpointercapture', event => {
+    if (event.pointerId !== drag?.id) return;
+    drag = null;
+    save();
+  });
+
+  new ResizeObserver(scheduleDraw).observe(canvas);
+  new MutationObserver(scheduleDraw).observe(document.documentElement, {
+    attributes: true, attributeFilter: ['class', 'style', 'data-theme', 'data-color-scheme']
+  });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', scheduleDraw);
+  let savedState;
+  try {
+    savedState = JSON.parse(localStorage.getItem(storageKey));
+  } catch {
+    // Use the initial values when storage is disabled or unreadable.
+  }
+  restore(savedState);
+})();
+</script>
+</main>
+<footer class="sky-footer text-muted" aria-label="Fonti e autore del simulatore">
+  <p class="sky-credit">Creato da Salvatore Oliveto - <a href="https://www.salvatoreoliveto.it/">www.salvatoreoliveto.it</a></p>
+  <details class="sky-sources">
+    <summary>Fonti</summary>
+    <div class="sky-sources-links">
+      <span>Modello geometrico e coordinate stellari J2000</span>
+      <a href="https://science.nasa.gov/learn/basics-of-space-flight/chapter2-2/">Sfera celeste</a>
+      <a href="https://simbad.harvard.edu/simbad/sim-id?Ident=Polaris">Stella Polare</a>
+      <a href="https://arcosmos.space/constellations/crux">Croce del Sud</a>
+      <a href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/">Coste terrestri · Natural Earth</a>
+    </div>
+  </details>
+</footer>
+</body>
+</html>
