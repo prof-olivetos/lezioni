@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Costellazioni in prospettiva</title>
+<style>
+:root{color-scheme:dark;--bg:#090d1a;--panel:#11182a;--edge:#28334a;--ink:#eef3ff;--muted:#a9b6ce;--blue:#8de5fa;--gold:#ffce85}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 30% 0%,#1a2240 0,transparent 58%),var(--bg);color:var(--ink);font:15px/1.35 system-ui,sans-serif}
+main{width:min(1680px,100%);height:100dvh;min-height:320px;margin:auto;padding:clamp(10px,2.4vw,36px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(8px,1.35vh,16px)}
+header{display:flex;align-items:end;justify-content:space-between;gap:10px 24px;flex-wrap:wrap}
+h1,h2,p{margin:0}
+h1{font:400 clamp(1.48rem,3.8vw,3.5rem)/1.04 Georgia,serif;letter-spacing:-.034em}
+#pattern-note{margin-top:5px;color:var(--muted);font-size:.85rem}
+.fields,.options,.readout,.legend,.controls{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.fields label,.range label{display:grid;gap:4px;color:var(--muted);font-size:.77rem}
+button,select{font:inherit;color:var(--ink);cursor:pointer;border:1px solid var(--edge);background:#10182b;border-radius:8px}
+select,button{padding:7px 10px}
+select{max-width:100%;font-size:.88rem}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.views{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(8px,1.35vw,18px);min-height:0}
+.panel{display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0;border:1px solid var(--edge);background:var(--panel);border-radius:14px;overflow:hidden}
+.panel header{justify-content:start;padding:9px 13px;gap:4px 10px;border-bottom:1px solid var(--edge)}
+.panel h2{font-size:clamp(.88rem,1.65vw,1.19rem);line-height:1.15}
+.panel p{color:var(--muted);font-size:.76rem}
+.stage{position:relative;min-height:0;background:#090e20}
+canvas{display:block;width:100%;height:100%}
+#space-scene{cursor:grab;touch-action:pan-y}
+#space-scene:active{cursor:grabbing}
+.legend{position:absolute;inset:auto 10px 7px;pointer-events:none;color:#b9cae5;font-size:.7rem;gap:4px 12px}
+.legend span,.options label{display:inline-flex;align-items:center;gap:5px}
+.legend span[hidden]{display:none}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.line{width:13px;border-top:1px dashed #c5a5ff}
+.ghost{width:8px;height:8px;border:1px solid var(--blue);border-radius:50%}
+footer{display:grid;gap:6px}
+.credit{text-align:center;color:var(--muted);font-size:.77rem}
+.controls{justify-content:space-between;font-size:.8rem;color:var(--muted)}
+.options{gap:4px 10px}
+input{accent-color:var(--blue)}
+input[type=range]{display:block;width:100%;margin:2px 0 0}
+.range{flex:1 1 155px;max-width:300px;min-width:116px}
+.range label{display:flex;justify-content:space-between}
+output{color:var(--blue);font-variant-numeric:tabular-nums}
+.readout{justify-content:space-between;border-top:1px solid var(--edge);padding-top:7px;gap:5px 12px}
+#star-detail{color:var(--muted);font-size:.87rem}
+#star-detail strong{color:var(--gold)}
+#guide-open{font-size:.77rem;padding:5px 8px}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--edge);border-radius:14px;width:min(610px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:17px}
+dialog::backdrop{background:#050811c9}
+dialog header{align-items:center;margin-bottom:12px}
+dialog h2{font-size:1.16rem}
+dialog p{margin:9px 0;color:var(--muted)}
+a{color:var(--blue)}
+@media(max-width:620px) and (orientation:portrait){main{grid-template-rows:auto minmax(0,1fr) auto}.views{grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px),(max-height:520px){main{padding:8px;gap:7px}.panel header{padding:6px 8px}.panel p{font-size:.68rem}.fields,.options{gap:4px 8px}#pattern-note{font-size:.75rem;margin-top:3px}select{font-size:.78rem;padding:5px 7px}.controls{gap:3px 8px}.range{max-width:none}.readout{padding-top:4px}footer{gap:4px}#star-detail{font-size:.77rem}.legend{inset:auto 7px 4px;font-size:.64rem;gap:2px 7px}}
+@media(max-width:620px) and (orientation:portrait){
+  .fields{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr);width:100%}
+  .fields select{width:100%;min-width:0}
+  .readout{display:grid;grid-template-columns:minmax(0,1fr) auto}
+}
+@media(max-width:420px) and (max-height:520px){#pattern-note{display:none}main{gap:5px}.panel header{padding-block:4px}footer{gap:3px}.credit{font-size:.7rem}}
+@media(max-height:420px) and (orientation:landscape){#pattern-note{display:none}.fields label{display:flex;align-items:center}.panel header{padding-block:4px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1>Costellazioni in prospettiva</h1>
+    <p id="pattern-note">Le cinque stelle della W di Cassiopea.</p>
+  </div>
+  <div class="fields">
+    <label for="constellation">Costellazione
+      <select id="constellation">
+        <option value="cas">Cassiopea</option>
+        <option value="ori">Orione</option>
+        <option value="uma">Orsa Maggiore</option>
+        <option value="umi">Orsa Minore</option>
+        <option value="cyg">Cigno</option>
+        <option value="tau">Toro</option>
+        <option value="sco">Scorpione</option>
+      </select>
+    </label>
+    <label for="star">Stella <select id="star"></select></label>
+  </div>
+</header>
+<div class="views" aria-label="Confronto tra le due viste">
+  <section class="panel" aria-labelledby="sky-title">
+    <header><h2 id="sky-title">Dalla Terra</h2><p>Posizione apparente nel cielo</p></header>
+    <div class="stage">
+      <canvas id="sky-scene" role="img"></canvas>
+      <div class="legend">Nord in alto · Est a sinistra</div>
+    </div>
+  </section>
+  <section class="panel" aria-labelledby="space-title">
+    <header><h2 id="space-title">Dallo Spazio</h2><p>Posizione e distanza in anni luce</p></header>
+    <div class="stage">
+      <canvas id="space-scene" role="img"></canvas>
+      <div class="legend">
+        <span><i class="dot" aria-hidden="true"></i> Stella</span>
+        <span><i class="ghost" aria-hidden="true"></i> Proiezione sulla sfera celeste</span>
+        <span id="ray-key"><i class="line" aria-hidden="true"></i> Linea di vista</span>
+      </div>
+    </div>
+  </section>
+</div>
+<footer>
+  <div class="controls">
+    <div class="range">
+      <label for="orbit">Ruota la vista spaziale <output id="angle" for="orbit">60°</output></label>
+      <input id="orbit" type="range" min="0" max="90" value="60">
+    </div>
+    <div class="options">
+      <label><input type="checkbox" id="rays" checked> Linee di vista</label>
+      <label><input type="checkbox" id="labels" checked> Nomi</label>
+      <label><input type="checkbox" id="links" checked> Linee della figura</label>
+    </div>
+  </div>
+  <div class="readout">
+    <p id="star-detail" aria-live="polite"></p>
+    <button id="guide-open" type="button">Guida e fonti</button>
+  </div>
+  <p class='credit'>Creato da Salvatore Oliveto - <a href='https://www.salvatoreoliveto.it/'>www.salvatoreoliveto.it</a></p>
+</footer>
+</main>
+<dialog id="guide" aria-labelledby="guide-title">
+  <header><h2 id="guide-title">Guida e fonti</h2><form method="dialog"><button autofocus>Chiudi</button></form></header>
+  <p>Seleziona una stella dal menu o facendo clic su una delle due viste. La stessa stella si illumina in entrambe. Nella vista spaziale, porta la rotazione a 90° per osservarla di lato.</p>
+  <p>Prova con Caph e Gamma Cassiopeiae. Perché le vediamo nella stessa W? La posizione apparente indica la direzione da cui arriva la luce. La sfera celeste è una superficie immaginaria sulla quale riportiamo queste direzioni. Un anno luce è la distanza percorsa dalla luce in un anno.</p>
+  <p>Le linee azzurre collegano le stelle di una figura convenzionale. Il Grande Carro e il Piccolo Carro sono figure interne alle rispettive costellazioni. Il modello usa coordinate equatoriali e distanze indicative, con una scala spaziale che si adatta alla figura scelta. Le stelle tenui sullo sfondo sono decorative.</p>
+  <p>Cassiopea e Orsa Maggiore. <a href="https://arcosmos.space/constellations/cassiopeia">Arcosmos / SIMBAD</a>, <a href="https://skynetjuniorscholars.org/supplements/182/file">Skynet Junior Scholars</a>, <a href="https://lagrange.oca.eu/images/s_educ/fiches_pedagogiques/machine_constellations/Fiche_ENSEIGNANT_machine_a_constellations_ANNEXE_2.pdf#page=5">Observatoire de la Côte d’Azur</a>, <a href="https://atlas.starparty.ca/asterisms/big-dipper">Asterism Atlas</a> e <a href="https://bascule.cite-sciences.fr/fileadmin/fileadmin_CSI/fichiers/vous-etes/enseignant/Documents-pedagogiques/_documents/Ressources-en-ligne/Constellations.pdf#page=17">Cité des sciences</a>.</p>
+  <p>Orione. <a href="https://arcosmos.space/constellations/orion">Arcosmos / SIMBAD</a> e <a href="https://voyages.sdss.org/skyserver/basic/constellations/stars-in-orion/">Sloan Digital Sky Survey</a>.</p>
+  <p>Orsa Minore e Cigno. <a href="https://www.sciencecentres.org.uk/documents/658/Lightyear_crafty_constellations_2.pdf#page=2">Association for Science and Discovery Centres</a>, <a href="https://en.wikipedia.org/wiki/List_of_stars_in_Ursa_Minor">Coordinate dell’Orsa Minore</a> e <a href="https://atlas.starparty.ca/asterisms/northern-cross">Asterism Atlas</a>.</p>
+  <p>Toro e Scorpione. <a href="https://arcosmos.space/constellations/taurus">Arcosmos / SIMBAD</a>, <a href="https://en.wikipedia.org/wiki/List_of_stars_in_Taurus">Catalogo delle stelle del Toro</a> e <a href="https://www.asso-sterenn.fr/comprendre/les-chemins-du-ciel-etoile/scorpion/">Association Sterenn / VizieR</a>.</p>
+</dialog>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const select = byId('constellation');
+const starSelect = byId('star');
+const orbit = byId('orbit');
+const labels = byId('labels');
+const links = byId('links');
+const rays = byId('rays');
+const skyCanvas = byId('sky-scene');
+const spaceCanvas = byId('space-scene');
+const number = new Intl.NumberFormat('it-IT');
+const rad = Math.PI / 180;
+const patterns = {
+  cas: {
+    title: 'Cassiopea', note: 'Le cinque stelle della W di Cassiopea.',
+    center: [15.2, 60], span: [9.5, 6.5], radius: 700, step: 100,
+    stars: [
+      ['Caph', 2.292, 59.150, 54],
+      ['Schedar', 10.127, 56.537, 228],
+      ['Gamma Cassiopeiae', 14.177, 60.717, 610],
+      ['Ruchbah', 21.454, 60.235, 99],
+      ['Segin', 28.599, 63.670, 440]
+    ],
+    paths: [[0, 1, 2, 3, 4]]
+  },
+  uma: {
+    title: 'Orsa Maggiore', note: 'Sette stelle dell’Orsa Maggiore formano il Grande Carro.',
+    center: [185.5, 56], span: [16, 9.5], radius: 150, step: 25,
+    stars: [
+      ['Dubhe', 165.932, 61.751, 123],
+      ['Merak', 165.460, 56.383, 80],
+      ['Phecda', 178.458, 53.695, 83],
+      ['Megrez', 183.857, 57.032, 81],
+      ['Alioth', 193.507, 55.960, 83],
+      ['Mizar', 200.981, 54.925, 83],
+      ['Alkaid', 206.885, 49.313, 104]
+    ],
+    paths: [[0, 1, 2, 3, 0], [3, 4, 5, 6]]
+  },
+  ori: {
+    title: 'Orione', note: 'Tre stelle formano la cintura di Orione.',
+    center: [83.7, -1.2], span: [7, 10.1], radius: 1500, step: 250,
+    stars: [
+      ['Betelgeuse', 88.793, 7.407, 427], ['Bellatrix', 81.283, 6.350, 243],
+      ['Mintaka', 83.002, -0.299, 916], ['Alnilam', 84.053, -1.202, 1350],
+      ['Alnitak', 85.190, -1.943, 815], ['Saiph', 86.939, -9.670, 720],
+      ['Rigel', 78.634, -8.202, 773]
+    ],
+    paths: [[0, 1, 2, 6, 5, 4, 0], [2, 3, 4]]
+  },
+  umi: {
+    title: 'Orsa Minore', note: 'La Stella Polare è all’estremità del Piccolo Carro.',
+    center: [230, 81], span: [7, 11], radius: 500, step: 100,
+    stars: [
+      ['Polare', 37.946, 89.264, 432], ['Yildun', 263.054, 86.586, 183],
+      ['ε UMi', 251.492, 82.037, 346], ['ζ UMi', 236.014, 77.794, 376],
+      ['Kochab', 222.677, 74.155, 126], ['Pherkad', 230.182, 71.834, 416],
+      ['η UMi', 244.377, 75.755, 97]
+    ],
+    paths: [[0, 1, 2, 3], [3, 4, 5, 6, 3]]
+  },
+  cyg: {
+    title: 'Cigno', note: 'Deneb e altre quattro stelle disegnano la Croce del Nord.',
+    center: [302, 37.3], span: [9, 10.7], radius: 3000, step: 500,
+    stars: [
+      ['Deneb', 310.358, 45.280, 2600], ['Sadr', 305.557, 40.257, 1800],
+      ['Albireo', 292.680, 27.960, 385], ['Fawaris', 296.244, 45.131, 166],
+      ['Aljanah', 311.553, 33.970, 72]
+    ],
+    paths: [[0, 1, 2], [3, 1, 4]]
+  },
+  tau: {
+    title: 'Toro', note: 'Aldebaran vicino alla V delle Iadi, Elnath e Tianguan sulle corna.',
+    center: [74.6, 21.7], span: [12, 8.8], radius: 500, step: 100,
+    stars: [
+      ['Aldebaran', 68.980, 16.510, 67], ['Chamukuy', 67.165, 15.871, 149],
+      ['Prima Hyadum', 64.948, 15.628, 151], ['Secunda Hyadum', 65.734, 17.543, 153],
+      ['Ain', 67.155, 19.180, 155], ['Elnath', 81.573, 28.607, 131],
+      ['Tianguan', 84.411, 21.143, 417]
+    ],
+    paths: [[6, 0, 1, 2, 3, 4, 5]]
+  },
+  sco: {
+    title: 'Scorpione', note: 'Da Antares alla coda ricurva che termina con Shaula.',
+    center: [253.5, -32], span: [15, 13.5], radius: 800, step: 100,
+    stars: [
+      ['Antares', 247.352, -26.432, 535], ['Dschubba', 240.083, -22.622, 396],
+      ['π Sco', 239.713, -26.114, 576], ['Larawag', 252.541, -34.293, 64],
+      ['μ¹ Sco', 252.968, -38.047, 490], ['η Sco', 258.038, -43.239, 74],
+      ['Sargas', 264.330, -42.998, 270], ['Girtab', 265.622, -39.030, 483],
+      ['Shaula', 263.402, -37.104, 560]
+    ],
+    paths: [[1, 0, 3, 4, 5, 6, 7, 8], [2, 0]]
+  }
+};
+let pattern, stars, selected = 0;
+let seed = 391;
+function random() {
+  seed = (1664525 * seed + 1013904223) >>> 0;
+  return seed / 4294967296;
+}
+const backdrop = Array.from({length: 240}, () => [random(), random(), random(), random()]);
+const scale = (point, factor) => point.map(value => value * factor);
+function direction(ra, dec, [ra0, dec0]) {
+  const delta = (ra - ra0) * rad;
+  const latitude = dec * rad;
+  const center = dec0 * rad;
+  return [
+    -Math.cos(latitude) * Math.sin(delta),
+    Math.sin(latitude) * Math.cos(center) - Math.cos(latitude) * Math.sin(center) * Math.cos(delta),
+    Math.sin(latitude) * Math.sin(center) + Math.cos(latitude) * Math.cos(center) * Math.cos(delta)
+  ];
+}
+function activate(index) {
+  selected = index;
+  starSelect.value = String(index);
+  const {name, distance} = stars[index];
+  const value = number.format(distance);
+  const detail = byId('star-detail');
+  const starName = document.createElement('strong');
+  starName.textContent = name;
+  detail.replaceChildren(starName, ' · ≈ ' + value + ' a.l. · ' + value + ' anni di viaggio della luce');
+  redraw();
+}
+function loadPattern() {
+  pattern = patterns[select.value];
+  stars = pattern.stars.map(([name, ra, dec, distance]) => ({ name, distance, dir: direction(ra, dec, pattern.center) }));
+  byId('pattern-note').textContent = pattern.note;
+  starSelect.replaceChildren(...stars.map(({name, distance}, index) =>
+    new Option(name + ' · ' + number.format(distance) + ' a.l.', String(index))));
+  skyCanvas.setAttribute('aria-label', 'Posizioni apparenti nel cielo. ' + pattern.title);
+  spaceCanvas.setAttribute('aria-label', 'Distribuzione delle stelle nello spazio. ' + pattern.title);
+  activate(0);
+}
+function redraw() {
+  byId('angle').value = orbit.value + '°';
+  byId('ray-key').hidden = !rays.checked;
+  sky.draw();
+  space.draw();
+}
+function makeView(canvas, spatial) {
+  const ctx = canvas.getContext('2d');
+  let width, height, hits = [], frame;
+  function stroke(points, color, weight = 1, dash = []) {
+    ctx.beginPath();
+    points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.strokeStyle = color;
+    ctx.lineWidth = weight;
+    ctx.setLineDash(dash);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  function circle([x, y], radius, color, outline = false) {
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, 2 * Math.PI);
+    if (outline) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+  }
+  function textAt(value, [x, y], color, size = 12) {
+    ctx.font = size + 'px system-ui, sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#090e20';
+    ctx.strokeText(value, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(value, x, y);
+  }
+  function starDot(point, index, spatial) {
+    const active = selected === index;
+    const color = active || spatial ? '#ffce85' : '#c9f5ff';
+    ctx.shadowColor = color;
+    ctx.shadowBlur = active ? 20 : 10;
+    circle(point, active ? 5 : 3.5, color);
+    ctx.shadowBlur = 0;
+    if (active) circle(point, 11, color, true);
+  }
+  function drawLabels(points, spatial) {
+    if (!labels.checked) return;
+    const font = width < 440 ? 11 : 13;
+    ctx.font = font + 'px system-ui, sans-serif';
+    const occupied = [];
+    const order = [selected, ...stars.map((_, i) => i).filter(i => i !== selected)];
+    for (const i of order) {
+      const [x, y] = points[i];
+      const value = width < 480 && stars[i].name === 'Gamma Cassiopeiae' ? 'γ Cassiopeiae' : stars[i].name;
+      const w = ctx.measureText(value).width;
+      const candidates = [[x-w/2,y-19], [x-w/2,y+20], [x+14,y], [x-w-14,y]];
+      for (const [a,b] of candidates) {
+        const area = [a-4, b-8, a+w+4, b+8];
+        if (area[0] < 4 || area[1] < 6 || area[2] > width-4 || area[3] > height-24) continue;
+        if (occupied.some(([l,t,r,d]) => area[0] < r && area[2] > l && area[1] < d && area[3] > t)) continue;
+        if (points.some(([px,py], j) => i !== j && px > area[0]-5 && px < area[2]+5 && py > area[1]-5 && py < area[3]+5)) continue;
+        textAt(value, [a,b], i === selected ? '#fff1cb' : spatial ? '#eed9b7' : '#d0e7f9', font);
+        occupied.push(area);
+        break;
+      }
+    }
+  }
+  function skyView() {
+    const [horizontal, vertical] = pattern.span.map(value => Math.tan(value * rad));
+    const size = Math.min(Math.max(1,width - 52) / (2 * horizontal), Math.max(1,height - 49) / (2 * vertical));
+    const map = (x, y) => [width / 2 + x * size, height / 2 - y * size - 4];
+    for (let i = -3; i <= 3; i++) {
+      stroke([map(horizontal*i/3,-vertical),map(horizontal*i/3,vertical)],'#647da32e');
+      stroke([map(-horizontal,vertical*i/3),map(horizontal,vertical*i/3)],'#647da32e');
+    }
+    const points = stars.map(({dir:[x,y,z]}) => map(x/z, y/z));
+    if (links.checked) pattern.paths.forEach(path => stroke(path.map(i => points[i]), '#8de5facc', 1.6));
+    points.forEach((point,i) => { if (i !== selected) starDot(point,i,false); });
+    starDot(points[selected],selected,false);
+    drawLabels(points, false);
+    return points;
+  }
+  function spaceView() {
+    const theta = Number(orbit.value) * rad;
+    const c = Math.cos(theta), s = Math.sin(theta);
+    const tilt = 0.26 * Math.sin(2 * theta);
+    const rotate = ([x,y,z]) => [x*c + z*s, y*Math.cos(tilt) - (z*c-x*s)*Math.sin(tilt)];
+    const r = pattern.radius;
+    const [h,v] = pattern.span.map(value => value * rad);
+    const axes = [...Array.from({length: Math.round(r/pattern.step)+1}, (_,i) => [0,-r*.23,i*pattern.step]), [0,0,0]];
+    const shell = (u,b) => [r*Math.sin(u)*Math.cos(b),r*Math.sin(b),r*Math.cos(u)*Math.cos(b)];
+    const samples = fn => Array.from({length: 21}, (_,i) => fn(i/20));
+    const mesh = [];
+    for (let i = -2; i <= 2; i++) {
+      mesh.push(samples(t => shell(h*i/2,v*(2*t-1))), samples(t => shell(h*(2*t-1),v*i/2)));
+    }
+    const bounds = [...axes,...mesh.flat(),...stars.map(({dir,distance}) => scale(dir,distance))].map(rotate);
+    const xs = bounds.map(p => p[0]), ys = bounds.map(p => p[1]);
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    const size = Math.min(Math.max(1,width-60)/(maxX-minX),Math.max(1,height-Math.min(79, height*.53))/(maxY-minY));
+    const map = point => {
+      const [x,y] = rotate(point);
+      return [width/2 + (x-(minX+maxX)/2)*size,height/2 - 10 - (y-(minY+maxY)/2)*size];
+    };
+    const earth = map([0,0,0]);
+    const points = stars.map(({dir,distance}) => map(scale(dir,distance)));
+    const projections = stars.map(({dir}) => map(scale(dir,r)));
+    const tickPoints = axes.slice(0,-1).map(map);
+    const edge = [mesh[0],mesh[9], [...mesh[8]].reverse(), [...mesh[1]].reverse()].flat().map(map);
+    ctx.beginPath();
+    edge.forEach(([x,y],i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+    ctx.closePath();
+    ctx.fillStyle = '#74c9f716';
+    ctx.fill();
+    mesh.forEach(line => stroke(line.map(map),'#79c8f248'));
+    stroke([tickPoints[0],tickPoints.at(-1)],'#9db7d699');
+    if (Number(orbit.value) >= 20) {
+      const interval = tickPoints.length > 6 && width < 560 ? 2 : 1;
+      let lastX = -Infinity;
+      tickPoints.forEach(([x,y],i) => {
+        if ((i % interval !== 0 && i !== tickPoints.length-1) || x-lastX < 34) return;
+        stroke([[x,y-3],[x,y+3]],'#9db7d6bb');
+        textAt(number.format(i*pattern.step),[x-7,y+13],'#bacce4',11);
+        lastX = x;
+      });
+    }
+    if (rays.checked) {
+      projections.forEach((point,i) => {
+        if (i !== selected) stroke([earth,point],'#bba0f67a',1,[4,5]);
+      });
+      stroke([earth,projections[selected]],'#d6baff',1.6,[5,4]);
+    }
+    if (links.checked) pattern.paths.forEach(path => stroke(path.map(i => projections[i]), '#8de5facc', 1.5));
+    projections.forEach((point,i) => circle(point,i === selected ? 6 : 4,'#8de5fa',true));
+    circle(earth,6,'#7bd5ff');
+    circle(earth,10,'#7bd5ff75',true);
+    textAt('Terra',[earth[0]-15,earth[1]+24],'#a8defa');
+    points.forEach((point,i) => { if (i !== selected) starDot(point,i,true); });
+    starDot(points[selected],selected,true);
+    drawLabels(points,true);
+    return points;
+  }
+  function draw() {
+    if (!width || !height || !stars || !ctx) return;
+    const gradient = ctx.createRadialGradient(width*.56,height*.42,0,width*.56,height*.42,Math.max(width,height)*.72);
+    gradient.addColorStop(0,'#1b2b4a');
+    gradient.addColorStop(.6,'#111a31');
+    gradient.addColorStop(1,'#080c1a');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0,0,width,height);
+    for (const [x,y,size,alpha] of backdrop) {
+      circle([x*width,y*height],.35+size*.95,'rgba(189,216,255,'+(.10+alpha*.30)+')');
+    }
+    hits = spatial ? spaceView() : skyView();
+  }
+  function resize() {
+    const box = canvas.getBoundingClientRect();
+    const dpi = Math.min(window.devicePixelRatio || 1, 2);
+    width = box.width;
+    height = box.height;
+    canvas.width = Math.round(width*dpi);
+    canvas.height = Math.round(height*dpi);
+    ctx.setTransform(dpi,0,0,dpi,0,0);
+    draw();
+  }
+  let drag;
+  canvas.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    drag = { id:event.pointerId, x:event.clientX, angle:Number(orbit.value), moved:false };
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (!spatial || !drag || drag.id !== event.pointerId) return;
+    const delta = event.clientX - drag.x;
+    if (!drag.moved && Math.abs(delta) < 5) return;
+    if (!drag.moved) canvas.setPointerCapture(event.pointerId);
+    drag.moved = true;
+    orbit.value = Math.max(0,Math.min(90,Math.round(drag.angle+delta*.35)));
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(redraw);
+  });
+  canvas.addEventListener('pointerup', event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const moved = drag.moved;
+    drag = undefined;
+    if (moved) return;
+    const box = canvas.getBoundingClientRect();
+    const distances = hits.map(([x,y]) => Math.hypot(x+box.left-event.clientX,y+box.top-event.clientY));
+    const nearest = Math.min(...distances);
+    if (nearest < 17) activate(distances.indexOf(nearest));
+  });
+  canvas.addEventListener('pointercancel', () => { drag = undefined; });
+  new ResizeObserver(resize).observe(canvas);
+  return {draw};
+}
+const sky = makeView(skyCanvas, false);
+const space = makeView(spaceCanvas, true);
+select.addEventListener('change', loadPattern);
+starSelect.addEventListener('change', () => activate(Number(starSelect.value)));
+orbit.addEventListener('input', redraw);
+for (const input of [labels,links,rays]) input.addEventListener('change', redraw);
+byId('guide-open').addEventListener('click', () => byId('guide').showModal());
+loadPattern();
+</script>
+</body>
+</html>
