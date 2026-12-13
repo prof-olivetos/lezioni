@@ -121,6 +121,37 @@
     color: var(--muted);
     font-size: .74rem;
   }
+  .distance-readouts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 3px 14px;
+    margin-top: 6px;
+    font-size: .83rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .distance-readouts strong { color: #eef4ff; }
+
+  .distance-catalog {
+    margin-top: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: #111d31;
+    font-size: .85rem;
+  }
+  .distance-catalog summary { cursor: pointer; color: var(--accent); }
+  .distance-catalog table { width: 100%; margin-top: 6px; border-collapse: collapse; }
+  .distance-catalog caption { text-align: left; color: var(--muted); padding-block: 4px; }
+  .distance-catalog th, .distance-catalog td { padding: 5px 3px; border-bottom: 1px solid var(--line); }
+  .distance-catalog tbody th { font-weight: 500; }
+  .distance-catalog th { text-align: left; }
+  .distance-catalog td, .distance-catalog thead th:not(:first-child) {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
   dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   dl div { padding: clamp(5px, 1.4vmin, 14px) 10px; border: 1px solid var(--line); border-radius: 9px; background: #14243b; }
   dt { color: var(--muted); font-size: clamp(.77rem, 1.9vw, .94rem); }
@@ -217,9 +248,15 @@
         <span class="sky-label star-label" id="star-name">Sirio A</span>
         <span class="sky-label station-label">10 pc</span>
       </div>
-      <figcaption class="scene-note">
-        <span>Schema della distanza</span>
-        <span>Banda V · Estinzione trascurata</span>
+      <figcaption>
+        <div class="scene-note">
+          <span>Schema della distanza</span>
+          <span>Banda V · Estinzione trascurata</span>
+        </div>
+        <div class="distance-readouts">
+          <p>Distanza dalla Terra <strong id="earth-distance"></strong></p>
+          <p>Distanza simulata <strong id="simulated-distance"></strong></p>
+        </div>
       </figcaption>
     </figure>
 
@@ -251,12 +288,23 @@
     </div>
   </main>
 
+  <details class="distance-catalog">
+    <summary>Distanze dalla Terra di tutte le stelle</summary>
+    <table>
+      <caption>Valori approssimati del simulatore. Per il Sole si usa 1 UA.</caption>
+      <thead>
+        <tr><th scope="col">Stella</th><th scope="col">Parsec</th><th scope="col">Anni luce</th></tr>
+      </thead>
+      <tbody id="distance-catalog"></tbody>
+    </table>
+  </details>
   <footer>Creato da Salvatore Oliveto - <a href="https://www.salvatoreoliveto.it/">www.salvatoreoliveto.it</a></footer>
 </div>
 
 <script>
 (() => {
   const standardPc = 10;
+  const lightYearsPerPc = 3.2615638;
   // Riferimenti fotometrici e astrometrici in banda V. Le distanze sono in parsec.
   const stars = {
     M: { name: "Proxima Centauri", observed: 11.13, distance: 1000 / 768.0665, color: "#ff997a", radius: 0.154 },
@@ -285,6 +333,9 @@
   const starName = document.getElementById("star-name");
   const apparentReadout = document.getElementById("apparent");
   const absoluteReadout = document.getElementById("absolute");
+  const earthDistance = document.getElementById("earth-distance");
+  const simulatedDistance = document.getElementById("simulated-distance");
+  const catalog = document.getElementById("distance-catalog");
   const slider = document.getElementById("travel");
   const scale = document.getElementById("magnitude-scale");
   const scaleTicks = document.getElementById("scale-ticks");
@@ -295,6 +346,7 @@
     maximumFractionDigits: 2,
     signDisplay: "exceptZero"
   });
+  const distanceFormatter = new Intl.NumberFormat("it-IT", { maximumSignificantDigits: 3 });
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let animation = 0;
   let progress = 0;
@@ -302,6 +354,23 @@
   function formatMagnitude(value) {
     const rounded = Math.round(value * 100) / 100;
     return formatter.format(rounded).replace("-", "−");
+  }
+
+  function formatDistance(pc) {
+    return distanceFormatter.format(pc) + " pc · " + distanceFormatter.format(pc * lightYearsPerPc) + " a.l.";
+  }
+
+  function showDistanceCatalog() {
+    for (const option of choice.options) {
+      const star = stars[option.value];
+      const row = catalog.insertRow();
+      const heading = document.createElement("th");
+      heading.scope = "row";
+      heading.textContent = star.name + (option.value === "G" ? " (1 UA)" : "");
+      row.append(heading);
+      row.insertCell().textContent = distanceFormatter.format(star.distance);
+      row.insertCell().textContent = distanceFormatter.format(star.distance * lightYearsPerPc);
+    }
   }
 
   function scalePosition(magnitude) {
@@ -326,7 +395,8 @@
     progress = nextProgress;
     const star = stars[choice.value];
     const distanceRatio = standardPc / star.distance;
-    const distance = star.distance * Math.pow(distanceRatio, progress);
+    const distance = progress === 1 ? standardPc : star.distance * Math.pow(distanceRatio, progress);
+    const distanceLabel = formatDistance(distance) + (progress === 0 && choice.value === "G" ? " · 1 UA" : "");
     const absolute = star.observed + 5 * Math.log10(distanceRatio);
     const apparent = absolute + 5 * Math.log10(distance / standardPc);
     const towardsRight = star.distance < standardPc;
@@ -335,6 +405,7 @@
 
     apparentReadout.textContent = formatMagnitude(apparent);
     absoluteReadout.textContent = formatMagnitude(absolute);
+    simulatedDistance.textContent = distanceLabel;
     scale.style.setProperty("--apparent-position", scalePosition(apparent));
     scale.style.setProperty("--absolute-position", scalePosition(absolute));
     sky.style.setProperty("--star-position", (realPosition + (standardPosition - realPosition) * progress) + "%");
@@ -343,13 +414,14 @@
     main.classList.toggle("matches", progress === 1);
     slider.value = Math.round(progress * 100);
     const positionLabel = progress === 0 ? "Distanza reale" : progress === 1 ? "Distanza standard di 10 parsec" : "In transito verso la distanza standard";
-    slider.setAttribute("aria-valuetext", positionLabel);
+    slider.setAttribute("aria-valuetext", positionLabel + ", " + distanceLabel);
   }
 
   function selectStar() {
     cancelAnimationFrame(animation);
     const star = stars[choice.value];
     starName.textContent = star.name;
+    earthDistance.textContent = formatDistance(star.distance) + (choice.value === "G" ? " · 1 UA" : "");
     showScale(star);
     sky.style.setProperty("--star-color", star.color);
     sky.style.setProperty("--star-size", (38 + 12 * Math.log10(star.radius)) + "px");
@@ -381,6 +453,7 @@
   });
   document.getElementById("real-distance").addEventListener("click", () => moveTo(0));
   document.getElementById("standard-distance").addEventListener("click", () => moveTo(1));
+  showDistanceCatalog();
   selectStar();
 })();
 </script>
