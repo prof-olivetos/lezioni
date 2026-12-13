@@ -1,48 +1,309 @@
 <!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Parallasse stellare | Simulatore didattico</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1425;--panel:#13223a;--line:#354a66;--muted:#a9bdd5;--blue:#73d0ff;--gold:#ffcf66}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f3f7ff;font-family:system-ui,Arial,sans-serif;min-height:100vh;display:grid;place-items:center}main{width:min(1440px,100%);padding:clamp(16px,3vw,40px)}header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:20px}.eyebrow{letter-spacing:.16em;font-size:12px;color:var(--blue);font-weight:750}h1{font-size:clamp(26px,4vw,47px);margin:5px 0 0;letter-spacing:-.04em}header p{margin:6px 0;color:var(--muted)}button{cursor:pointer;font:inherit;color:#f3f7ff;background:#203653;border:1px solid #536e90;border-radius:9px;padding:10px 15px;font-weight:650}button:hover{background:#304968}button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:4px}.layout{display:grid;grid-template-columns:1.55fr 1fr;gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}.diagram{padding:10px 14px;display:flex;flex-direction:column;justify-content:center}svg{width:100%;height:auto;max-height:62vh;display:block}.note{font-size:12px;color:var(--muted);text-align:center;margin:3px 4px 8px}.controls h2{margin:0;font-size:16px;color:var(--muted)}.value{font-size:38px;letter-spacing:-.04em;font-weight:750;margin:4px 0 10px}.value span{color:var(--blue)}input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:3px 0 18px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{border:1px solid #344962;border-radius:10px;background:#0d192c;padding:12px;min-width:0}.metric small{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;color:var(--gold);font-size:clamp(18px,2.1vw,27px);margin-top:5px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.metric:nth-child(n+3) strong{color:#e5f3ff}.formula{font-size:17px;margin:17px 0 4px;color:#e3efff}.formula b{color:var(--gold)}.explain{margin:6px 0 15px;font-size:13px;color:var(--muted);line-height:1.5}.actions{display:flex;flex-wrap:wrap;gap:9px}footer{margin-top:15px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}@media(max-width:800px){.layout{grid-template-columns:1fr}header{align-items:flex-start}svg{max-height:none}.metrics{grid-template-columns:1fr 1fr}main{padding:14px}header button{font-size:12px}footer{font-size:11px}}@media(prefers-reduced-motion:no-preference){button{transition:background .15s}} 
-.author-signature{text-align:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}.author-signature a{color:var(--blue);text-decoration:none}.author-signature a:hover{text-decoration:underline}
-
-.sky-view{padding:10px 0 2px;border-bottom:1px solid var(--line);margin-bottom:5px}
-.sky-view h2{color:#f3f7ff;font-size:16px;margin:0 0 7px}
-.sky-chart{background:#0b1528;border:1px solid #354a66;border-radius:10px;overflow:hidden}
-.sky-chart svg{width:100%;height:auto;max-height:none}
-.sky-controls{border:0;padding:0;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:6px;min-width:0}
-.sky-controls legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.sky-controls label{position:relative;cursor:pointer}
-.sky-controls input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
-.sky-controls span{display:block;color:var(--muted);background:#0d192c;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:13px;font-weight:650}
-.sky-controls input:checked+span{color:#f3f7ff;background:#263f5e;border-color:#7896bc}
-.sky-controls input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
-.sky-controls .key{display:inline-block;width:.58em;height:.58em;margin-right:.28em;border-radius:50%;background:var(--key)}
-.sky-note{font-size:12px;color:var(--muted);margin:7px 0 9px;line-height:1.45}
-.definition{border-left:3px solid var(--blue);padding-left:12px;margin:0 0 20px}
-.definition h2{color:#f3f7ff}
-.definition p{font-size:14px;line-height:1.5;margin:6px 0 0;color:#dbe9f8}
-#geometry{max-height:50vh}
-@media(max-width:800px){
-  .diagram{display:contents}
-  .sky-view,.geometry-view{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px}
-  .sky-view{order:0;margin:0}
-  .controls{order:1}
-  .geometry-view{order:2}
-  .sky-view h2{font-size:15px}
-  .sky-chart text{font-size:22px}
-  #geometry{max-height:none}
+:root {
+  color-scheme: dark;
+  --bg: #0b1425;
+  --panel: #13223a;
+  --line: #354a66;
+  --muted: #a9bdd5;
+  --blue: #73d0ff;
+  --gold: #ffcf66;
+  --gap: clamp(6px, 1.4dvh, 14px);
 }
-@media(max-width:420px){header{flex-wrap:wrap;gap:10px}.panel.controls{padding:15px}}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: #f3f7ff;
+  font-family: system-ui, Arial, sans-serif;
+  line-height: 1.35;
+}
+main {
+  width: min(1440px, 100%);
+  height: 100dvh;
+  margin: auto;
+  padding: var(--gap) clamp(10px, 2.5vw, 36px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--gap);
+}
+header, footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(21px, min(4vw, 5.3dvh), 43px);
+  line-height: 1.08;
+  letter-spacing: -.04em;
+}
+button {
+  cursor: pointer;
+  font: inherit;
+  color: #f3f7ff;
+  background: #203653;
+  border: 1px solid #536e90;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-weight: 650;
+}
+button:hover { background: #304968; }
+button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+#full { flex: none; font-size: 13px; }
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--gap);
+  min-height: 0;
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: var(--gap);
+  min-width: 0;
+}
+.diagram {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  gap: var(--gap);
+}
+svg { display: block; width: 100%; }
+.geometry-view {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 2px;
+}
+#geometry { width: 100%; height: 100%; }
+.note {
+  color: var(--muted);
+  text-align: center;
+  font-size: 11px;
+  margin: 0;
+}
+.sky-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 8px;
+}
+.sky-view h2, .controls h2 { font-size: 15px; margin: 0; }
+.sky-chart {
+  grid-column: 1 / -1;
+  background: #0b1528;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.sky-chart svg { height: clamp(50px, 15dvh, 142px); }
+.sky-controls {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+}
+.sky-controls legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.sky-controls label { position: relative; cursor: pointer; }
+.sky-controls input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.sky-controls span {
+  display: block;
+  background: #0d192c;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 4px 7px;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.sky-controls input:checked + span {
+  color: #f3f7ff;
+  background: #263f5e;
+  border-color: #7896bc;
+}
+.sky-controls input:focus-visible + span {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.sky-controls .key {
+  display: inline-block;
+  width: .58em;
+  height: .58em;
+  margin-right: .25em;
+  border-radius: 50%;
+  background: var(--key);
+}
+.controls {
+  display: grid;
+  grid-template-rows: auto auto auto auto auto;
+  align-content: center;
+  gap: var(--gap);
+  min-height: 0;
+}
+.definition {
+  border-left: 3px solid var(--blue);
+  padding-left: 9px;
+}
+.definition p, .explain {
+  font-size: 13px;
+  color: #dbe9f8;
+  margin: 3px 0 0;
+}
+.distance-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px;
+}
+.value {
+  font-size: clamp(19px, 3.3dvh, 32px);
+  letter-spacing: -.04em;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.value span { color: var(--blue); }
+input[type=range] {
+  display: block;
+  width: 100%;
+  margin: 2px 0;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+.ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.metric {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #0d192c;
+  padding: 4px 8px;
+  min-width: 0;
+}
+.metric small { display: block; color: var(--muted); font-size: 11px; }
+.metric strong {
+  display: block;
+  color: var(--gold);
+  font-size: clamp(13px, 2.6dvh, 23px);
+  font-variant-numeric: tabular-nums;
+}
+.metric:nth-child(n+3) strong { color: #e5f3ff; }
+.formula { color: var(--gold); margin: 0; font-size: 15px; }
+.actions { display: flex; flex-wrap: wrap; gap: 5px; font-size: 12px; }
+footer { font-size: 11px; color: var(--muted); flex-wrap: wrap; gap: 2px 8px; }
+footer a { color: var(--blue); }
+[hidden] { display: none !important; }
 
-[hidden]{display:none!important}
-</style></head><body><main><header><div><div class="eyebrow">SCIENZE NATURALI · ASTRONOMIA</div><h1>Parallasse stellare e parsec</h1><p>Varia la distanza della stella e confronta le due viste della Terra.</p></div><button id="full" type="button">Schermo intero</button></header>
+@media (max-width: 1050px) {
+  .sky-view { grid-template-columns: 1fr; }
+  .sky-chart { grid-column: auto; }
+}
+@media (max-width: 700px) and (orientation: portrait), (max-width: 510px) {
+  :root { --gap: 5px; }
+  main { padding-inline: 8px; }
+  h1 { font-size: clamp(16px, 5vw, 27px); }
+  #full { padding: 4px 6px; font-size: 10px; }
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .diagram { display: contents; }
+  .sky-view, .geometry-view {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 4px 7px;
+  }
+  .sky-view { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 5px; }
+  .sky-chart { grid-column: 1 / -1; }
+  .sky-chart svg { height: clamp(42px, 9.5dvh, 82px); }
+  .sky-chart text { font-size: 22px; }
+  .controls { order: 1; align-content: start; padding: 5px 8px; }
+  .geometry-view { order: 2; }
+  .sky-view h2, .controls h2 { font-size: 12px; }
+  .sky-controls span { font-size: 10px; padding: 3px 5px; }
+  .definition p, .explain { font-size: 11px; }
+  .formula { font-size: 12px; }
+  .note, footer, .ticks, .metric small { font-size: 10px; }
+  .actions button { padding: 3px 7px; }
+  #geometry text { font-size: 23px; }
+}
+@media (max-height: 510px) and (min-width: 511px) {
+  :root { --gap: 4px; }
+  main { padding-inline: 8px; }
+  .layout { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .sky-view { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 4px; }
+  .sky-chart { grid-column: 1 / -1; }
+  .sky-chart svg { height: 49px; }
+  .sky-view h2, .controls h2, .formula { font-size: 12px; }
+  .sky-controls span, .definition p, .explain, footer { font-size: 10px; }
+  .sky-controls span, .actions button { padding: 2px 5px; }
+  .controls { align-content: start; }
+}
+@media (max-width: 700px), (max-height: 510px) {
+  .metric {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 3px;
+    padding: 3px 5px;
+  }
+  .metric small { font-size: 10px; }
+  .metric strong { font-size: 12px; white-space: nowrap; }
+  .value { font-size: 17px; }
+  .metrics { gap: 3px; }
+  .definition p, .explain { line-height: 1.25; }
+  .distance input { margin-block: 0; }
+}
+@media (max-height: 360px) and (min-width: 511px) {
+  h1 { font-size: 18px; }
+  #full { padding: 3px 6px; font-size: 10px; }
+  .controls { gap: 3px; }
+  .definition p, .explain { line-height: 1.15; }
+  .actions { font-size: 10px; }
+  .metric small { font-size: 9px; }
+  .metric strong { font-size: 11px; }
+}
+</style></head><body><main><header><h1>Parallasse stellare e parsec</h1><button id="full" type="button">Schermo intero</button></header>
 <div class="layout"><section class="panel diagram" aria-label="Schema geometrico della parallasse">
 <section class="sky-view" aria-labelledby="sky-heading">
-  <h2 id="sky-heading">La stella vista sullo sfondo del cielo</h2>
+  <h2 id="sky-heading">Vista del cielo</h2>
   <fieldset class="sky-controls">
     <legend>Punto di osservazione</legend>
-    <label><input type="radio" name="sky-view" value="both" checked><span>Confronta le viste</span></label>
-    <label><input type="radio" name="sky-view" value="t1"><span><i class="key" style="--key:#73d0ff" aria-hidden="true"></i>Da Terra T₁</span></label>
-    <label><input type="radio" name="sky-view" value="t2"><span><i class="key" style="--key:#c8aeff" aria-hidden="true"></i>Da Terra T₂</span></label>
+    <label><input type="radio" name="sky-view" value="both" checked><span>Confronta</span></label>
+    <label><input type="radio" name="sky-view" value="t1" aria-label="Da Terra T₁"><span><i class="key" style="--key:#73d0ff" aria-hidden="true"></i>Terra T₁</span></label>
+    <label><input type="radio" name="sky-view" value="t2" aria-label="Da Terra T₂"><span><i class="key" style="--key:#c8aeff" aria-hidden="true"></i>Terra T₂</span></label>
   </fieldset>
   <div class="sky-chart">
     <svg viewBox="0 0 640 130" role="img" aria-labelledby="sky-title sky-description">
@@ -79,7 +340,6 @@
       <text id="sky-span-label" x="320" y="118" fill="#e1eeff" font-size="16" text-anchor="middle">Spostamento apparente (2p)</text>
     </svg>
   </div>
-  <p class="sky-note">La stella gialla cambia posizione rispetto alle stelle lontane. Le distanze angolari sono amplificate.</p>
 </section>
 <div class="geometry-view"><svg id="geometry" viewBox="0 -22 640 512" role="img" aria-labelledby="svgtitle geometry-description"><title id="svgtitle">Le due linee di vista dalla Terra attraverso la stella</title><desc id="geometry-description">Le linee di vista si incrociano nella stella e proseguono verso il cielo di sfondo. L’arco giallo sopra la stella mostra l’angolo p rispetto alla direzione centrale.</desc><defs><radialGradient id="sun"><stop offset="0" stop-color="#fff5b0"/><stop offset="1" stop-color="#ffb841"/></radialGradient><radialGradient id="earth"><stop offset="0" stop-color="#88d9ff"/><stop offset="1" stop-color="#397ec2"/></radialGradient></defs>
 <text x="320" y="0" text-anchor="middle" fill="#e1eeff" font-size="18">Sfondo di stelle lontane</text>
@@ -113,13 +373,13 @@
 <path d="M320 391 H338 V409" fill="none" stroke="#9fb3cc" stroke-width="1.3"/>
 <circle cx="320" cy="409" r="26" fill="#ffbe42" opacity=".12"/><circle cx="320" cy="409" r="17" fill="url(#sun)"/>
 <g><circle cx="148" cy="409" r="14" fill="url(#earth)"/><path d="M140 403 l7 -5 5 4 -2 5 5 6 -5 6 -5 -5 -7 -3z" fill="#81c7a6"/><circle cx="492" cy="409" r="14" fill="url(#earth)"/><path d="M484 403 l7 -5 5 4 -2 5 5 6 -5 6 -5 -5 -7 -3z" fill="#81c7a6"/></g>
-<g text-anchor="middle" font-size="15"><text x="234" y="397" fill="#d5e5f6">1 UA</text><text x="406" y="397" fill="#d5e5f6">1 UA</text><text x="148" y="455" fill="#73d0ff" font-weight="650">Terra T₁</text><text x="320" y="455" fill="#ffcf66" font-weight="650">Sole</text><text x="492" y="455" fill="#c8aeff" font-weight="650">Terra T₂</text><text x="320" y="477" fill="#a9bdd5" font-size="13">Base = 2 UA · intervallo di 6 mesi</text></g></svg><p class="note">Schema ideale non in scala: angoli amplificati per renderli visibili.</p></div></section>
+<g text-anchor="middle" font-size="15"><text x="234" y="397" fill="#d5e5f6">1 UA</text><text x="406" y="397" fill="#d5e5f6">1 UA</text><text x="148" y="455" fill="#73d0ff" font-weight="650">Terra T₁</text><text x="320" y="455" fill="#ffcf66" font-weight="650">Sole</text><text x="492" y="455" fill="#c8aeff" font-weight="650">Terra T₂</text><text x="320" y="477" fill="#a9bdd5" font-size="13">Base = 2 UA · intervallo di 6 mesi</text></g></svg><p class="note">Schema non in scala con angoli amplificati.</p></div></section>
 <section class="panel controls">
 <div class="definition">
   <h2>Che cos’è la parallasse?</h2>
-  <p>La <strong>parallasse</strong> è il cambiamento apparente di posizione di un oggetto rispetto allo sfondo quando lo si osserva da punti diversi. Nel caso stellare qui illustrato, l’angolo di parallasse <strong>p</strong> è la metà dello spostamento angolare tra due osservazioni a sei mesi di distanza.</p>
+  <p>La <strong>parallasse</strong> è lo spostamento apparente di un oggetto sullo sfondo quando cambia il punto di osservazione. L’angolo <strong>p</strong> è metà dello spostamento tra le viste a sei mesi di distanza.</p>
 </div>
-<h2><label for="d">Distanza della stella</label></h2><div class="value"><span id="dval">1</span> pc</div><input id="d" type="range" min="0.5" max="20" step="0.5" value="1" aria-label="Distanza della stella in parsec"><div class="ticks"><span>0,5 pc</span><span>10 pc</span><span>20 pc</span></div><div class="metrics" aria-live="polite"><div class="metric"><small>Angolo di parallasse (p)</small><strong id="pval">1″</strong></div><div class="metric"><small>Angolo al vertice (2p)</small><strong id="p2val">2″</strong></div><div class="metric"><small>Distanza in anni luce</small><strong id="lyval">3,26 a.l.</strong></div><div class="metric"><small>Distanza in UA</small><strong id="uaval">206.265 UA</strong></div></div><p class="formula"><b>d (pc) = 1 / p (″)</b></p><p class="explain">Il parsec è la distanza alla quale 1 UA, perpendicolare alla linea di vista, sottende un angolo di 1 secondo d’arco. Quando la distanza aumenta, la parallasse diminuisce.</p><div class="actions"><button id="reset" type="button">Imposta 1 parsec</button><button id="toggle" type="button" aria-pressed="true">Nascondi misure</button></div></section></div><footer><span>Modello geometrico di massima parallasse · orbita circolare idealizzata</span><span>1 pc ≈ 206.265 UA ≈ 3,26 anni luce</span></footer><div class="author-signature">Creato da Salvatore Oliveto - <a href="https://www.salvatoreoliveto.it/" target="_blank" rel="noopener noreferrer">www.salvatoreoliveto.it</a></div></main>
+<div class="distance"><div class="distance-heading"><h2><label for="d">Distanza della stella</label></h2><div class="value"><span id="dval">1</span> pc</div></div><input id="d" type="range" min="0.5" max="20" step="0.5" value="1" aria-label="Distanza della stella in parsec"><div class="ticks"><span>0,5 pc</span><span>10 pc</span><span>20 pc</span></div></div><div class="metrics" aria-live="polite"><div class="metric"><small>Parallasse (p)</small><strong id="pval">1″</strong></div><div class="metric"><small>Spostamento (2p)</small><strong id="p2val">2″</strong></div><div class="metric"><small>Distanza in a.l.</small><strong id="lyval">3,26 a.l.</strong></div><div class="metric"><small>Distanza in UA</small><strong id="uaval">206.265 UA</strong></div></div><div><p class="formula"><b>d (pc) = 1 / p (″)</b></p><p class="explain">A 1 pc, una base trasversale di 1 UA sottende 1″.</p></div><div class="actions"><button id="reset" type="button">Imposta 1 parsec</button><button id="toggle" type="button" aria-pressed="true">Nascondi misure</button></div></section></div><footer><span>1 pc ≈ 206.265 UA ≈ 3,26 a.l.</span><span><strong>Creato da Salvatore Oliveto</strong> - <a href="https://www.salvatoreoliveto.it/" target="_blank" rel="noopener noreferrer">www.salvatoreoliveto.it</a></span></footer></main>
 <script>
 'use strict';const $=id=>document.getElementById(id);const fmt=(n,d=4)=>n.toLocaleString('it-IT',{maximumFractionDigits:d});let measures=true;
 
