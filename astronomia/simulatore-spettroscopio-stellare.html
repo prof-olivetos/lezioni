@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spettroscopio stellare</title>
+<style>
+:root{color-scheme:dark;--bg:#0a101b;--panel:#111a2b;--edge:#28364c;--ink:#f3f6fc;--muted:#b3c2d7;--cyan:#a2e8ff;--gold:#ffda8b;--green:#a4efc7;--gap:clamp(10px,2vh,20px);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 70% 0%,#1a2e47,transparent 55%),var(--bg);line-height:1.35}
+main{width:min(1080px,100% - 48px);min-height:100svh;margin:auto;padding-block:clamp(12px,4vh,40px);display:flex;flex-direction:column;justify-content:center;gap:var(--gap)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(1.75rem,4.7vw,3.8rem);line-height:1.05;letter-spacing:-.05em}
+header p{margin-top:7px;color:var(--muted);font-size:clamp(.85rem,1.7vw,1.12rem)}
+a{color:var(--cyan);text-underline-offset:.2em}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+.control{display:grid;min-width:0;gap:5px;font-size:clamp(.8rem,1.6vw,1rem);font-weight:680}
+.control select{width:100%;min-width:0;min-height:42px;padding:4px 8px;border:1px solid var(--edge);border-radius:8px;background:var(--panel);color:var(--cyan);font:inherit}
+.lab select{color:var(--gold)}
+.panel{padding:clamp(11px,2.1vw,23px);border:1px solid var(--edge);border-radius:15px;background:var(--panel);box-shadow:0 12px 28px #04081240}
+h2{font-size:clamp(.9rem,1.8vw,1.16rem);font-weight:680}
+.caption{color:var(--muted);font-size:clamp(.71rem,1.4vw,.89rem);align-self:center}
+.label-row{display:flex;align-items:baseline;justify-content:space-between;gap:2px 12px;flex-wrap:wrap;margin-bottom:5px}
+.observed,.reference,.connectors,.axis{position:relative}
+.observed{height:clamp(30px,8vh,64px);border-radius:6px;overflow:hidden;background:linear-gradient(90deg,#795fea 0%,#5765fc 15%,#35cbf9 32%,#33dc85 43%,#c9ee38 57%,#ffce47 65%,#ff773a 76%,#ed423e 87%,#bd2f4d 100%)}
+.absorption{position:absolute;inset-block:0;width:var(--width);background:#080b17;opacity:var(--opacity);transform:translateX(-50%)}
+.connectors{height:clamp(12px,3.2vh,28px)}
+.guide{position:absolute;inset-block:0;border-left:1px dashed #ffda8b9c}
+.reference{height:clamp(24px,5vh,42px);box-shadow:inset 0 0 0 1px var(--edge);border-radius:6px;background:#090f1a}
+.reference-line{position:absolute;inset-block:4px;width:2px;transform:translateX(-50%);background:var(--gold);border-radius:2px}
+.axis{height:21px;margin-top:3px;color:var(--muted);font-size:clamp(.65rem,1.2vw,.78rem);font-variant-numeric:tabular-nums}
+.axis span{position:absolute;top:3px;white-space:nowrap;transform:translateX(-50%)}
+.axis span:first-child{transform:none}
+.axis span:last-child{transform:translateX(-100%)}
+.axis span::before{content:"";position:absolute;top:-3px;left:50%;height:3px;border-left:1px solid var(--muted)}
+.axis span:first-child::before{left:0}
+.axis span:last-child::before{left:100%}
+.result{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;padding-top:7px;margin-top:4px;border-top:1px solid var(--edge);min-height:50px}
+.result strong{color:var(--gold);font-size:clamp(.83rem,1.7vw,1.04rem)}
+.result[data-match=multiple] strong{color:var(--green)}
+.result span{color:var(--muted);font-size:clamp(.75rem,1.5vw,.94rem)}
+.lesson{font-size:clamp(.76rem,1.6vw,.99rem);color:var(--muted)}
+.lesson strong{color:var(--ink);font-weight:650}
+footer{text-align:center;font-weight:400;padding-top:7px;border-top:1px solid var(--edge);color:var(--muted);font-size:clamp(.72rem,1.4vw,.89rem)}
+@media(max-width:600px){
+  :root{--gap:8px}
+  main{width:calc(100% - 24px);padding-block:9px}
+  .controls{gap:7px}
+  .control{gap:3px}
+  .control select{min-height:40px}
+  .result{min-height:0}
+  .observed{height:36px}
+  .connectors{height:15px}
+  .reference{height:26px}
+  .label-row{margin-bottom:4px}
+}
+@media(max-height:500px){
+  :root{--gap:5px}
+  main{padding-block:6px}
+  h1{font-size:clamp(1.55rem,4.1vw,2.35rem)}
+  header p{margin-top:3px}
+  .control select{min-height:34px}
+  .panel{padding-block:8px}
+  .observed{height:clamp(23px,7vh,35px)}
+  .connectors{height:12px}
+  .reference{height:21px}
+  .axis{height:17px}
+  .result{min-height:0;padding-top:4px;margin-top:2px}
+  footer{padding-top:4px}
+}
+@media(max-height:500px) and (max-width:600px){
+  main{padding-block:4px}
+  .controls{gap:4px}
+  #reference-title + .caption{display:none}
+  .lesson{font-size:.72rem}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Spettroscopio stellare</h1>
+  <p>Confronta le righe di laboratorio con quelle della stella. Quali si allineano?</p>
+</header>
+<div class="controls">
+  <label class="control"><span>1. Scegli una stella</span>
+    <select id="star"></select>
+  </label>
+  <label class="control lab"><span>2. Confronta un elemento</span>
+    <select id="element"></select>
+  </label>
+</div>
+
+<section class="panel" aria-labelledby="observed-title">
+  <div class="label-row">
+    <h2 id="observed-title">Spettro della stella</h2>
+    <span class="caption">Righe scure di assorbimento</span>
+  </div>
+  <div class="observed" id="observed" role="img"></div>
+  <div class="connectors" id="connectors" aria-hidden="true"></div>
+  <div class="label-row">
+    <h2 id="reference-title"></h2>
+    <span class="caption">Stessa scala, in nanometri (nm)</span>
+  </div>
+  <div class="reference" id="reference" role="img"></div>
+  <div class="axis" aria-hidden="true">
+    <span style="left:0%">390</span>
+    <span style="left:19.355%">450</span><span style="left:35.484%">500</span>
+    <span style="left:51.613%">550</span><span style="left:67.742%">600</span>
+    <span style="left:83.871%">650</span><span style="left:100%">700 nm</span>
+  </div>
+  <p class="result" id="result" role="status"><strong id="score"></strong><span id="conclusion"></span></p>
+</section>
+<p class="lesson"><strong>Perché le righe sono scure?</strong> Il gas nell’atmosfera della stella assorbe parte della luce a lunghezze d’onda caratteristiche. Una riga può essere troppo debole per vedersi. Il modello mostra solo alcune righe atomiche.</p>
+<footer>Creato da Salvatore Oliveto - <a href="https://www.salvatoreoliveto.it/">www.salvatoreoliveto.it</a></footer>
+</main>
+<script>
+'use strict';
+const elements = {
+  h: {label:'Idrogeno (H I)', match:'dell’idrogeno', lines:[410.17,434.05,486.13,656.28]},
+  he: {label:'Elio (He I)', match:'dell’elio neutro', lines:[447.15,492.19,587.56,667.82]},
+  he2: {label:'Elio ionizzato (He II)', match:'dell’elio ionizzato', lines:[468.57,541.15]},
+  c: {label:'Carbonio (C II)', match:'del carbonio ionizzato', lines:[426.70,657.80]},
+  n: {label:'Azoto (N II)', match:'dell’azoto ionizzato', lines:[399.50,463.05,567.96]},
+  o: {label:'Ossigeno (O II)', match:'dell’ossigeno ionizzato', lines:[407.59,441.49,464.91]},
+  na: {label:'Sodio (Na I)', match:'del sodio', lines:[568.26,589.00,615.42]},
+  mg: {label:'Magnesio (Mg I)', match:'del magnesio', lines:[470.30,518.36,552.84]},
+  al: {label:'Alluminio (Al I)', match:'dell’alluminio', lines:[394.40,669.60]},
+  si: {label:'Silicio (Si II)', match:'del silicio ionizzato', lines:[412.81,634.71,637.14]},
+  ca: {label:'Calcio (Ca II)', match:'del calcio ionizzato', lines:[393.37,396.85]},
+  ti: {label:'Titanio (Ti I)', match:'del titanio', lines:[453.32,498.17,521.04]},
+  fe: {label:'Ferro (Fe I)', match:'del ferro', lines:[438.35,527.04,532.80]}
+};
+
+// I profili mostrano intensità illustrative di alcune righe nella banda visibile.
+// Uno zero indica una riga di riferimento che non emerge nello spettro simulato.
+const stars = {
+  o: {name:'O · Azzurra molto calda', lines:{h:[.39,.46,.54,.67],he:[.58,.35,.65,.42],he2:[.95,.74],c:[.55,.37],n:[0,.38,.45],o:[.45,.54,.64]}},
+  b: {name:'B · Bianco-azzurra', lines:{h:[.53,.61,.70,.79],he:[.87,.64,.97,.72],c:[.67,.51],n:[.59,.66,.48],o:[.54,.63,.74],si:[.48,.46,0]}},
+  a: {name:'A · Bianca', lines:{h:[.86,.91,.95,.98],ca:[.64,.52],mg:[0,.50,0],si:[.68,.64,.55]}},
+  f: {name:'F · Bianco-gialla', lines:{h:[.73,.80,.85,.93],ca:[.94,.76],mg:[.45,.67,0],fe:[.63,.49,.43],na:[0,.55,0]}},
+  g: {name:'G · Simile al Sole', lines:{h:[.60,.67,.76,.87],ca:[.97,.83],na:[.43,.83,0],mg:[.51,.79,.53],al:[.62,0],fe:[.79,.65,.63]}},
+  k: {name:'K · Arancione', lines:{h:[0,.46,.54,.68],ca:[.94,.78],na:[.66,.94,.52],mg:[.66,.89,.69],al:[.74,.56],ti:[.57,.64,.56],fe:[.87,.78,.74]}},
+  m: {name:'M · Rossa', lines:{h:[0,0,0,.42],ca:[.62,.50],na:[.72,.98,.69],mg:[.48,.76,.58],al:[.57,.63],ti:[.78,.85,.80],fe:[.84,.77,.71]}},
+  mystery: {name:'Stella misteriosa', lines:{h:[.81,.87,.94,.98],ca:[.52,0],mg:[.48,.63,0],fe:[.63,0,.53]}}
+};
+const format = new Intl.NumberFormat('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+const byId = id => document.getElementById(id);
+const observed = byId('observed');
+const reference = byId('reference');
+const connectors = byId('connectors');
+const result = byId('result');
+
+function position(wavelength) {
+  return ((wavelength-390)/310*100)+'%';
+}
+
+function mark(className, wavelength) {
+  const node=document.createElement('span');
+  node.className=className;
+  node.style.left=position(wavelength);
+  node.setAttribute('aria-hidden','true');
+  return node;
+}
+
+function render() {
+  const star=stars[byId('star').value];
+  const key=byId('element').value;
+  const element=elements[key];
+  const observedLines=Object.entries(star.lines).flatMap(([symbol,depths]) =>
+    depths.flatMap((depth,index) => depth ? [{wavelength:elements[symbol].lines[index],depth}] : [])
+  );
+  observed.replaceChildren(...observedLines.map(({wavelength,depth}) => {
+    const node=mark('absorption',wavelength);
+    node.style.setProperty('--width',depth>.72 ? '3px' : '2px');
+    node.style.setProperty('--opacity',depth);
+    return node;
+  }));
+  observed.setAttribute('aria-label',star.name+'. Righe di assorbimento a '
+    +observedLines.map(line=>line.wavelength).sort((a,b)=>a-b).map(value=>format.format(value)).join('; ')+' nanometri.');
+  reference.setAttribute('aria-label',element.label+'. Righe di riferimento a '
+    +element.lines.map(value=>format.format(value)).join('; ')+' nanometri.');
+  reference.replaceChildren(...element.lines.map(value=>mark('reference-line',value)));
+  connectors.replaceChildren(...element.lines.map(value=>mark('guide',value)));
+  byId('reference-title').textContent='Riferimento · '+element.label;
+
+  const count=element.lines.filter(wavelength=>observedLines.some(line=>line.wavelength===wavelength)).length;
+  result.dataset.match=count>=2 ? 'multiple' : 'partial';
+  byId('score').textContent=count+' '+(count===1 ? 'riga allineata' : 'righe allineate')+' su '+element.lines.length;
+  byId('conclusion').textContent=count>=2
+    ? 'Le coincidenze sostengono la presenza '+element.match+'.'
+    : count===0 ? 'Le righe mostrate non permettono di riconoscere questo elemento.'
+      : 'Una sola coincidenza è un indizio da verificare.';
+}
+
+const starSelect=byId('star');
+const elementSelect=byId('element');
+for (const [key,star] of Object.entries(stars)) {
+  starSelect.add(new Option(star.name,key,false,key==='g'));
+}
+for (const [key,element] of Object.entries(elements)) {
+  elementSelect.add(new Option(element.label,key));
+}
+starSelect.addEventListener('change',render);
+elementSelect.addEventListener('change',render);
+render();
+</script>
+</body>
+</html>
