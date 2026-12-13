@@ -3,19 +3,225 @@
 <style>
 :root{color-scheme:dark;--bg:#0b1425;--panel:#13223a;--line:#354a66;--muted:#a9bdd5;--blue:#73d0ff;--gold:#ffcf66}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f3f7ff;font-family:system-ui,Arial,sans-serif;min-height:100vh;display:grid;place-items:center}main{width:min(1440px,100%);padding:clamp(16px,3vw,40px)}header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:20px}.eyebrow{letter-spacing:.16em;font-size:12px;color:var(--blue);font-weight:750}h1{font-size:clamp(26px,4vw,47px);margin:5px 0 0;letter-spacing:-.04em}header p{margin:6px 0;color:var(--muted)}button{cursor:pointer;font:inherit;color:#f3f7ff;background:#203653;border:1px solid #536e90;border-radius:9px;padding:10px 15px;font-weight:650}button:hover{background:#304968}button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:4px}.layout{display:grid;grid-template-columns:1.55fr 1fr;gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}.diagram{padding:10px 14px;display:flex;flex-direction:column;justify-content:center}svg{width:100%;height:auto;max-height:62vh;display:block}.note{font-size:12px;color:var(--muted);text-align:center;margin:3px 4px 8px}.controls h2{margin:0;font-size:16px;color:var(--muted)}.value{font-size:38px;letter-spacing:-.04em;font-weight:750;margin:4px 0 10px}.value span{color:var(--blue)}input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:3px 0 18px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{border:1px solid #344962;border-radius:10px;background:#0d192c;padding:12px;min-width:0}.metric small{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;color:var(--gold);font-size:clamp(18px,2.1vw,27px);margin-top:5px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.metric:nth-child(n+3) strong{color:#e5f3ff}.formula{font-size:17px;margin:17px 0 4px;color:#e3efff}.formula b{color:var(--gold)}.explain{margin:6px 0 15px;font-size:13px;color:var(--muted);line-height:1.5}.actions{display:flex;flex-wrap:wrap;gap:9px}footer{margin-top:15px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}@media(max-width:800px){.layout{grid-template-columns:1fr}header{align-items:flex-start}svg{max-height:none}.metrics{grid-template-columns:1fr 1fr}main{padding:14px}header button{font-size:12px}footer{font-size:11px}}@media(prefers-reduced-motion:no-preference){button{transition:background .15s}} 
 .author-signature{text-align:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}.author-signature a{color:var(--blue);text-decoration:none}.author-signature a:hover{text-decoration:underline}
-</style></head><body><main><header><div><div class="eyebrow">SCIENZE NATURALI · ASTRONOMIA</div><h1>Parallasse stellare e parsec</h1><p>Varia la distanza della stella e osserva come cambia l’angolo.</p></div><button id="full" type="button">Schermo intero</button></header>
-<div class="layout"><section class="panel diagram" aria-label="Schema geometrico della parallasse"><svg viewBox="0 0 640 490" role="img" aria-labelledby="svgtitle"><title id="svgtitle">Triangolo Terra, Sole e stella; due posizioni della Terra a sei mesi di distanza</title><defs><radialGradient id="sun"><stop offset="0" stop-color="#fff5b0"/><stop offset="1" stop-color="#ffb841"/></radialGradient><radialGradient id="earth"><stop offset="0" stop-color="#88d9ff"/><stop offset="1" stop-color="#397ec2"/></radialGradient></defs>
+
+.sky-view{padding:10px 0 2px;border-bottom:1px solid var(--line);margin-bottom:5px}
+.sky-view h2{color:#f3f7ff;font-size:16px;margin:0 0 7px}
+.sky-chart{background:#0b1528;border:1px solid #354a66;border-radius:10px;overflow:hidden}
+.sky-chart svg{width:100%;height:auto;max-height:none}
+.sky-controls{border:0;padding:0;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.sky-controls legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.sky-controls label{position:relative;cursor:pointer}
+.sky-controls input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.sky-controls span{display:block;color:var(--muted);background:#0d192c;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:13px;font-weight:650}
+.sky-controls input:checked+span{color:#f3f7ff;background:#263f5e;border-color:#7896bc}
+.sky-controls input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+.sky-controls .key{display:inline-block;width:.58em;height:.58em;margin-right:.28em;border-radius:50%;background:var(--key)}
+.sky-note{font-size:12px;color:var(--muted);margin:7px 0 9px;line-height:1.45}
+.definition{border-left:3px solid var(--blue);padding-left:12px;margin:0 0 20px}
+.definition h2{color:#f3f7ff}
+.definition p{font-size:14px;line-height:1.5;margin:6px 0 0;color:#dbe9f8}
+#geometry{max-height:50vh}
+@media(max-width:800px){
+  .diagram{display:contents}
+  .sky-view,.geometry-view{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px}
+  .sky-view{order:0;margin:0}
+  .controls{order:1}
+  .geometry-view{order:2}
+  .sky-view h2{font-size:15px}
+  .sky-chart text{font-size:22px}
+  #geometry{max-height:none}
+}
+@media(max-width:420px){header{flex-wrap:wrap;gap:10px}.panel.controls{padding:15px}}
+
+[hidden]{display:none!important}
+</style></head><body><main><header><div><div class="eyebrow">SCIENZE NATURALI · ASTRONOMIA</div><h1>Parallasse stellare e parsec</h1><p>Varia la distanza della stella e confronta le due viste della Terra.</p></div><button id="full" type="button">Schermo intero</button></header>
+<div class="layout"><section class="panel diagram" aria-label="Schema geometrico della parallasse">
+<section class="sky-view" aria-labelledby="sky-heading">
+  <h2 id="sky-heading">La stella vista sullo sfondo del cielo</h2>
+  <fieldset class="sky-controls">
+    <legend>Punto di osservazione</legend>
+    <label><input type="radio" name="sky-view" value="both" checked><span>Confronta le viste</span></label>
+    <label><input type="radio" name="sky-view" value="t1"><span><i class="key" style="--key:#73d0ff" aria-hidden="true"></i>Da Terra T₁</span></label>
+    <label><input type="radio" name="sky-view" value="t2"><span><i class="key" style="--key:#c8aeff" aria-hidden="true"></i>Da Terra T₂</span></label>
+  </fieldset>
+  <div class="sky-chart">
+    <svg viewBox="0 0 640 130" role="img" aria-labelledby="sky-title sky-description">
+      <title id="sky-title">Posizione apparente della stella tra le stelle lontane</title>
+      <desc id="sky-description">Le stelle lontane restano fisse. I due simboli colorati indicano dove appare la stessa stella da Terra T₁ e T₂, a sei mesi di distanza.</desc>
+      <defs>
+        <path id="reference-star" d="M0 -7 L1.6 -1.6 L7 0 L1.6 1.6 L0 7 L-1.6 1.6 L-7 0 L-1.6 -1.6 Z"/>
+        <path id="apparent-star" d="M0 -5 L1.2 -1.2 L5 0 L1.2 1.2 L0 5 L-1.2 1.2 L-5 0 L-1.2 -1.2 Z"/>
+      </defs>
+      <g fill="#e1eeff">
+        <use href="#reference-star" x="75" y="46" opacity=".8"/>
+        <use href="#reference-star" x="173" y="59" opacity=".84"/>
+        <use href="#reference-star" x="320" y="47"/>
+        <use href="#reference-star" x="450" y="54" opacity=".86"/>
+        <use href="#reference-star" x="563" y="40" opacity=".8"/>
+        <circle cx="112" cy="73" r="2" opacity=".65"/>
+        <circle cx="223" cy="34" r="2" opacity=".65"/>
+        <circle cx="282" cy="65" r="2.4" opacity=".65"/>
+        <circle cx="378" cy="34" r="2.1" opacity=".65"/>
+        <circle cx="498" cy="68" r="2" opacity=".65"/>
+        <circle cx="597" cy="62" r="2.4" opacity=".65"/>
+      </g>
+      <text x="320" y="27" fill="#e1eeff" font-size="17" text-anchor="middle">Stelle lontane</text>
+      <path d="M320 58 V90" stroke="#7186a4" stroke-dasharray="3 4"/>
+      <path id="sky-span" fill="none" stroke="#a9bdd5" stroke-width="1.5"/>
+      <g id="sky-t1" data-view="t1">
+        <circle r="5.6" fill="#122843" stroke="#73d0ff" stroke-width="1.6"/>
+        <use href="#apparent-star" fill="#ffcf66"/>
+      </g>
+      <g id="sky-t2" data-view="t2">
+        <circle r="5.6" fill="#28223f" stroke="#c8aeff" stroke-width="1.6"/>
+        <use href="#apparent-star" fill="#ffcf66"/>
+      </g>
+      <text id="sky-span-label" x="320" y="118" fill="#e1eeff" font-size="16" text-anchor="middle">Spostamento apparente (2p)</text>
+    </svg>
+  </div>
+  <p class="sky-note">La stella gialla cambia posizione rispetto alle stelle lontane. Le distanze angolari sono amplificate.</p>
+</section>
+<div class="geometry-view"><svg id="geometry" viewBox="0 -22 640 512" role="img" aria-labelledby="svgtitle geometry-description"><title id="svgtitle">Le due linee di vista dalla Terra attraverso la stella</title><desc id="geometry-description">Le linee di vista si incrociano nella stella e proseguono verso il cielo di sfondo. L’arco giallo sopra la stella mostra l’angolo p rispetto alla direzione centrale.</desc><defs><radialGradient id="sun"><stop offset="0" stop-color="#fff5b0"/><stop offset="1" stop-color="#ffb841"/></radialGradient><radialGradient id="earth"><stop offset="0" stop-color="#88d9ff"/><stop offset="1" stop-color="#397ec2"/></radialGradient></defs>
+<text x="320" y="0" text-anchor="middle" fill="#e1eeff" font-size="18">Sfondo di stelle lontane</text>
+<path d="M56 20 H584" stroke="#607590" stroke-width="1.5"/>
+<g id="geometry-background-stars" fill="#e1eeff">
+  <use href="#reference-star" x="67" y="20"/>
+  <use href="#reference-star" x="138" y="20" opacity=".8"/>
+  <use href="#reference-star" x="222" y="20" opacity=".68"/>
+  <use href="#reference-star" x="320" y="20"/>
+  <use href="#reference-star" x="416" y="20" opacity=".68"/>
+  <use href="#reference-star" x="503" y="20" opacity=".8"/>
+  <use href="#reference-star" x="573" y="20"/>
+</g>
 <ellipse cx="320" cy="409" rx="172" ry="29" fill="none" stroke="#607590" stroke-dasharray="6 6" stroke-width="1.7"/>
-<path id="triangle" fill="#73d0ff" fill-opacity=".06" stroke="#73d0ff" stroke-width="2.4" stroke-linejoin="round"/>
-<line id="height" x1="320" x2="320" y2="409" stroke="#ffcf66" stroke-width="1.7" stroke-dasharray="6 5"/>
-<path id="arcL" fill="none" stroke="#ffcf66" stroke-width="2.8"/><path id="arcR" fill="none" stroke="#ffcf66" stroke-width="2.8"/><g fill="#ffcf66" font-size="17" font-weight="650"><text id="pl" text-anchor="end">p</text><text id="pr">p</text><text id="dist" font-size="18"></text></g>
-<g id="star"><circle r="24" fill="#ffdb78" opacity=".1"/><circle r="15" fill="#ffdb78" opacity=".13"/><path d="M0 -14 L3.7 -3.7 L14 0 L3.7 3.7 L0 14 L-3.7 3.7 L-14 0 L-3.7 -3.7 Z" fill="#fff1b1"/><text y="-29" text-anchor="middle" fill="#f4f7ff" font-size="17" font-weight="700">STELLA</text></g>
+<path id="triangle" fill="#73d0ff" fill-opacity=".06"/>
+<path d="M148 409 H492" stroke="#607590" stroke-width="1.7"/>
+<line id="height" x1="320" x2="320" y1="20" y2="409" stroke="#ffcf66" stroke-width="1.7" stroke-dasharray="6 5"/>
+<g fill="none" stroke-width="2.4">
+  <path id="ray-t1" stroke="#73d0ff"/>
+  <path id="ray-t2" stroke="#c8aeff"/>
+  <path id="extension-t1" stroke="#73d0ff" stroke-dasharray="6 5"/>
+  <path id="extension-t2" stroke="#c8aeff" stroke-dasharray="6 5"/>
+</g>
+<circle id="projection-t1" cy="20" r="5.5" fill="#0b1528" stroke="#73d0ff" stroke-width="2.3"/>
+<circle id="projection-t2" cy="20" r="5.5" fill="#0b1528" stroke="#c8aeff" stroke-width="2.3"/>
+<g fill="none" stroke="#ffcf66" stroke-width="2.8">
+  <path id="arc-sky"/><path id="arcL"/><path id="arcR"/>
+</g>
+<g fill="#ffcf66" font-size="17" font-weight="650"><text id="p-sky">p</text><text id="pl" text-anchor="end">p</text><text id="pr">p</text><text id="dist" font-size="18"></text></g>
+<g id="star"><circle r="24" fill="#ffdb78" opacity=".1"/><circle r="15" fill="#ffdb78" opacity=".13"/><path d="M0 -14 L3.7 -3.7 L14 0 L3.7 3.7 L0 14 L-3.7 3.7 L-14 0 L-3.7 -3.7 Z" fill="#fff1b1"/><text x="24" y="6" fill="#f4f7ff" font-size="17" font-weight="700">Stella osservata</text></g>
 <path d="M320 391 H338 V409" fill="none" stroke="#9fb3cc" stroke-width="1.3"/>
 <circle cx="320" cy="409" r="26" fill="#ffbe42" opacity=".12"/><circle cx="320" cy="409" r="17" fill="url(#sun)"/>
 <g><circle cx="148" cy="409" r="14" fill="url(#earth)"/><path d="M140 403 l7 -5 5 4 -2 5 5 6 -5 6 -5 -5 -7 -3z" fill="#81c7a6"/><circle cx="492" cy="409" r="14" fill="url(#earth)"/><path d="M484 403 l7 -5 5 4 -2 5 5 6 -5 6 -5 -5 -7 -3z" fill="#81c7a6"/></g>
-<g text-anchor="middle" font-size="15"><text x="234" y="397" fill="#d5e5f6">1 UA</text><text x="406" y="397" fill="#d5e5f6">1 UA</text><text x="148" y="455" fill="#f3f7ff" font-weight="650">Terra T₁</text><text x="320" y="455" fill="#ffcf66" font-weight="650">Sole</text><text x="492" y="455" fill="#f3f7ff" font-weight="650">Terra T₂</text><text x="320" y="477" fill="#a9bdd5" font-size="13">Base = 2 UA · intervallo di 6 mesi</text></g></svg><p class="note">Schema ideale non in scala: angoli amplificati per renderli visibili.</p></section>
-<section class="panel controls"><h2><label for="d">Distanza della stella</label></h2><div class="value"><span id="dval">1</span> pc</div><input id="d" type="range" min="0.5" max="20" step="0.5" value="1" aria-label="Distanza della stella in parsec"><div class="ticks"><span>0,5 pc</span><span>10 pc</span><span>20 pc</span></div><div class="metrics" aria-live="polite"><div class="metric"><small>Angolo di parallasse (p)</small><strong id="pval">1″</strong></div><div class="metric"><small>Angolo al vertice (2p)</small><strong id="p2val">2″</strong></div><div class="metric"><small>Distanza in anni luce</small><strong id="lyval">3,26 a.l.</strong></div><div class="metric"><small>Distanza in UA</small><strong id="uaval">206.265 UA</strong></div></div><p class="formula"><b>d (pc) = 1 / p (″)</b></p><p class="explain">Il parsec è la distanza alla quale 1 UA, perpendicolare alla linea di vista, sottende un angolo di 1 secondo d’arco. Quando la distanza aumenta, la parallasse diminuisce.</p><div class="actions"><button id="reset" type="button">Imposta 1 parsec</button><button id="toggle" type="button" aria-pressed="true">Nascondi misure</button></div></section></div><footer><span>Modello geometrico di massima parallasse · orbita circolare idealizzata</span><span>1 pc ≈ 206.265 UA ≈ 3,26 anni luce</span></footer><div class="author-signature">Creato da Salvatore Oliveto - <a href="https://www.salvatoreoliveto.it/" target="_blank" rel="noopener noreferrer">www.salvatoreoliveto.it</a></div></main>
+<g text-anchor="middle" font-size="15"><text x="234" y="397" fill="#d5e5f6">1 UA</text><text x="406" y="397" fill="#d5e5f6">1 UA</text><text x="148" y="455" fill="#73d0ff" font-weight="650">Terra T₁</text><text x="320" y="455" fill="#ffcf66" font-weight="650">Sole</text><text x="492" y="455" fill="#c8aeff" font-weight="650">Terra T₂</text><text x="320" y="477" fill="#a9bdd5" font-size="13">Base = 2 UA · intervallo di 6 mesi</text></g></svg><p class="note">Schema ideale non in scala: angoli amplificati per renderli visibili.</p></div></section>
+<section class="panel controls">
+<div class="definition">
+  <h2>Che cos’è la parallasse?</h2>
+  <p>La <strong>parallasse</strong> è il cambiamento apparente di posizione di un oggetto rispetto allo sfondo quando lo si osserva da punti diversi. Nel caso stellare qui illustrato, l’angolo di parallasse <strong>p</strong> è la metà dello spostamento angolare tra due osservazioni a sei mesi di distanza.</p>
+</div>
+<h2><label for="d">Distanza della stella</label></h2><div class="value"><span id="dval">1</span> pc</div><input id="d" type="range" min="0.5" max="20" step="0.5" value="1" aria-label="Distanza della stella in parsec"><div class="ticks"><span>0,5 pc</span><span>10 pc</span><span>20 pc</span></div><div class="metrics" aria-live="polite"><div class="metric"><small>Angolo di parallasse (p)</small><strong id="pval">1″</strong></div><div class="metric"><small>Angolo al vertice (2p)</small><strong id="p2val">2″</strong></div><div class="metric"><small>Distanza in anni luce</small><strong id="lyval">3,26 a.l.</strong></div><div class="metric"><small>Distanza in UA</small><strong id="uaval">206.265 UA</strong></div></div><p class="formula"><b>d (pc) = 1 / p (″)</b></p><p class="explain">Il parsec è la distanza alla quale 1 UA, perpendicolare alla linea di vista, sottende un angolo di 1 secondo d’arco. Quando la distanza aumenta, la parallasse diminuisce.</p><div class="actions"><button id="reset" type="button">Imposta 1 parsec</button><button id="toggle" type="button" aria-pressed="true">Nascondi misure</button></div></section></div><footer><span>Modello geometrico di massima parallasse · orbita circolare idealizzata</span><span>1 pc ≈ 206.265 UA ≈ 3,26 anni luce</span></footer><div class="author-signature">Creato da Salvatore Oliveto - <a href="https://www.salvatoreoliveto.it/" target="_blank" rel="noopener noreferrer">www.salvatoreoliveto.it</a></div></main>
 <script>
-'use strict';const $=id=>document.getElementById(id);const fmt=(n,d=4)=>n.toLocaleString('it-IT',{maximumFractionDigits:d});let measures=true;function update(){const d=Number($('d').value);const y=310-258*Math.log(d/.5)/Math.log(40);const h=409-y;const a=Math.atan2(172,h),r=40;const endX=r*Math.sin(a),endY=r*Math.cos(a);$('triangle').setAttribute('d',`M148 409 L320 ${y} L492 409 Z`);$('height').setAttribute('y1',y);$('star').setAttribute('transform',`translate(320 ${y})`);$('arcL').setAttribute('d',`M320 ${y+r} A${r} ${r} 0 0 1 ${320-endX} ${y+endY}`);$('arcR').setAttribute('d',`M320 ${y+r} A${r} ${r} 0 0 0 ${320+endX} ${y+endY}`);for(const [id,x] of [['pl',310],['pr',330]]){$(id).setAttribute('x',x);$(id).setAttribute('y',y+57)}$('dist').setAttribute('x',335);$('dist').setAttribute('y',Math.max(y+64,(y+409)/2));$('dist').textContent=fmt(d,1)+' pc';$('dval').textContent=fmt(d,1);$('pval').textContent=fmt(1/d)+'″';$('p2val').textContent=fmt(2/d)+'″';$('lyval').textContent=fmt(d*3.2615638,2)+' a.l.';$('uaval').textContent=fmt(d*206264.806247,0)+' UA';}
-$('d').addEventListener('input',update);$('reset').addEventListener('click',()=>{$('d').value=1;update()});$('toggle').addEventListener('click',()=>{measures=!measures;for(const id of ['pl','pr','arcL','arcR','dist'])$(id).style.visibility=measures?'visible':'hidden';$('toggle').textContent=measures?'Nascondi misure':'Mostra misure';$('toggle').setAttribute('aria-pressed',String(measures))});$('full').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){alert('Puoi usare F11 per passare a schermo intero.')}});document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'Esci da schermo intero':'Schermo intero'});update();
+'use strict';const $=id=>document.getElementById(id);const fmt=(n,d=4)=>n.toLocaleString('it-IT',{maximumFractionDigits:d});let measures=true;
+
+const skyViewOptions = document.querySelectorAll('input[name="sky-view"]');
+
+function updateSky(distance) {
+  const view = document.querySelector('input[name="sky-view"]:checked').value;
+  const center = 320;
+  const row = 82;
+  // The sky strip uses a fixed magnification of the real angular offset p = 1/d.
+  const offset = 138 / distance;
+  const left = center - offset;
+  const right = center + offset;
+  const comparing = view === 'both';
+
+  $('sky-t1').setAttribute('transform', `translate(${right} ${row})`);
+  $('sky-t2').setAttribute('transform', `translate(${left} ${row})`);
+  $('sky-t1').toggleAttribute('hidden', view === 't2');
+  $('sky-t2').toggleAttribute('hidden', view === 't1');
+  $('sky-span').toggleAttribute('hidden', !comparing);
+  $('sky-span').setAttribute('d', `M${left} 91 V97 H${right} V91`);
+  $('sky-span-label').textContent = comparing
+    ? 'Spostamento apparente (2p)'
+    : `Posizione apparente vista da Terra ${view === 't1' ? 'T₁' : 'T₂'}`;
+}
+
+skyViewOptions.forEach(option => {
+  option.addEventListener('change', () => updateSky(Number($('d').value)));
+});
+
+function updateGeometry(distance) {
+  const center = 320;
+  const earthY = 409;
+  const skyY = 20;
+  const halfBaseline = 172;
+  const starY = 238 - 135 * Math.log(distance / 0.5) / Math.log(40);
+  const star = `${center} ${starY}`;
+  const earthToStar = earthY - starY;
+  const angle = Math.atan2(halfBaseline, earthToStar);
+  // Extend each ray with its original slope until it intersects the sky line.
+  const skyOffset = halfBaseline * (starY - skyY) / earthToStar;
+  $('triangle').setAttribute('d', `M${center - halfBaseline} ${earthY} L${star} L${center + halfBaseline} ${earthY} Z`);
+  $('star').setAttribute('transform', `translate(${star})`);
+  for (const [view, direction] of [['t1', 1], ['t2', -1]]) {
+    const earthX = center - direction * halfBaseline;
+    const skyX = center + direction * skyOffset;
+    $(`ray-${view}`).setAttribute('d', `M${earthX} ${earthY} L${star}`);
+    $(`extension-${view}`).setAttribute('d', `M${star} L${skyX} ${skyY}`);
+    $(`projection-${view}`).setAttribute('cx', skyX);
+  }
+
+  const r = 40;
+  const dx = r * Math.sin(angle);
+  const dy = r * Math.cos(angle);
+  $('arcL').setAttribute('d', `M${center} ${starY + r} A${r} ${r} 0 0 1 ${center - dx} ${starY + dy}`);
+  $('arcR').setAttribute('d', `M${center} ${starY + r} A${r} ${r} 0 0 0 ${center + dx} ${starY + dy}`);
+  $('arc-sky').setAttribute('d', `M${center} ${starY - r} A${r} ${r} 0 0 1 ${center + dx} ${starY - dy}`);
+  $('p-sky').setAttribute('x', center + dx + 8);
+  $('p-sky').setAttribute('y', starY - dy - 7);
+  for (const [id, x] of [['pl', center - 10], ['pr', center + 10]]) {
+    $(id).setAttribute('x', x);
+    $(id).setAttribute('y', starY + 57);
+  }
+  $('dist').setAttribute('x', center + 15);
+  $('dist').setAttribute('y', Math.max(starY + 68, (starY + earthY) / 2));
+  $('dist').textContent = fmt(distance, 1) + ' pc';
+}
+
+function update() {
+  const distance = Number($('d').value);
+  updateSky(distance);
+  updateGeometry(distance);
+  $('dval').textContent = fmt(distance, 1);
+  $('pval').textContent = fmt(1 / distance) + '″';
+  $('p2val').textContent = fmt(2 / distance) + '″';
+  $('lyval').textContent = fmt(distance * 3.2615638, 2) + ' a.l.';
+  $('uaval').textContent = fmt(distance * 206264.806247, 0) + ' UA';
+}
+
+$('d').addEventListener('input', update);
+$('reset').addEventListener('click', () => {
+  $('d').value = 1;
+  update();
+});
+$('toggle').addEventListener('click', () => {
+  measures = !measures;
+  for (const id of ['pl', 'pr', 'p-sky', 'arcL', 'arcR', 'arc-sky', 'dist']) {
+    $(id).style.visibility = measures ? 'visible' : 'hidden';
+  }
+  $('toggle').textContent = measures ? 'Nascondi misure' : 'Mostra misure';
+  $('toggle').setAttribute('aria-pressed', String(measures));
+});
+$('full').addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    alert('Puoi usare F11 per passare a schermo intero.');
+  }
+});
+document.addEventListener('fullscreenchange', () => {
+  $('full').textContent = document.fullscreenElement ? 'Esci da schermo intero' : 'Schermo intero';
+});
+update();
 </script></body></html>
