@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dissoluzione in acqua · Laboratorio di chimica</title>
+<style>
+:root{color-scheme:light;--ink:#172a38;--muted:#415b66;--line:#cbdde1;--teal:#086760;--paper:#f0f7f6;font-family:system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink)}
+main{max-width:1180px;min-height:100svh;margin:auto;padding:clamp(10px,2.4vw,27px);display:flex;flex-direction:column;justify-content:center;gap:12px}
+header{border-top:4px solid var(--teal);padding-top:8px}
+.eyebrow{font-size:.77rem;letter-spacing:.085em;text-transform:uppercase;font-weight:700;color:var(--teal)}
+h1{font-size:clamp(1.65rem,3.8vw,2.75rem);letter-spacing:-.04em;line-height:1.04;margin:4px 0 0}
+h2{font-size:1.02rem;margin:0}
+p{line-height:1.38;margin:0}
+nav,.transport,.micro-actions{display:flex;gap:6px;flex-wrap:wrap}
+button{border:1px solid #a7bdc1;border-radius:8px;padding:7px 10px;background:#fff;color:var(--ink);font:inherit;font-weight:620;cursor:pointer}
+button:hover{background:#e8f3f1}
+button:disabled{opacity:.55;cursor:default}
+.primary,button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:white}
+.primary:hover:not(:disabled),button[aria-pressed="true"]:hover{background:#084c47}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #b95519;outline-offset:3px}
+.lab{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(265px,1fr);gap:10px}
+.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:clamp(8px,1.4vw,16px);min-width:0}
+.heading,.slider-heading{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
+.equation{color:var(--teal);font-weight:680;line-height:1.3}
+canvas{display:block;width:100%;height:auto;border-radius:9px;background:#e8f4f6;margin:7px 0;object-fit:contain}
+#scene{max-height:clamp(150px,32svh,360px)}
+#detail{max-height:clamp(105px,27vh,250px)}
+.detail-heading{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.detail-heading button{padding:4px 8px;font-size:.81rem;white-space:nowrap}
+dialog{border:1px solid var(--line);border-radius:16px;padding:clamp(10px,2vw,22px);width:min(980px,calc(100% - 24px));max-height:calc(100% - 20px);color:var(--ink)}
+dialog::backdrop{background:#172a38bb}
+dialog .heading{align-items:center}
+dialog form{margin:0}
+#zoomCanvas{max-height:58svh}
+#zoomCaption{font-size:.9rem;margin-top:8px}
+.legend,.small{font-size:.82rem;color:var(--muted)}
+.status{font-size:.88rem;margin-top:3px;min-height:2.7em}
+#count{font-variant-numeric:tabular-nums;color:var(--teal);font-weight:680}
+.controls{margin-top:7px;border-top:1px solid var(--line);padding-top:7px}
+.transport,.micro-actions{font-size:.84rem;margin-bottom:6px}
+.slider-heading{font-size:.84rem;font-weight:650}
+input[type="range"]{display:block;width:100%;margin:5px 0 0;accent-color:var(--teal)}
+.charge-option{font-size:.85rem;display:flex;align-items:center;gap:6px}
+.charge-option input{accent-color:var(--teal)}
+.micro-actions[hidden]{display:none}
+.micro-tools{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+.micro-tools .micro-actions{margin-bottom:0}
+#mechanism{font-size:.9rem;margin:5px 0 8px}
+#conductivity{font-size:.85rem;border-top:1px solid var(--line);padding-top:7px}
+footer{text-align:center;font-size:.81rem;color:var(--muted)}
+.signature{margin-top:4px}
+.signature a{color:inherit;text-underline-offset:.18em}
+@media(max-width:720px){
+ main{gap:7px}
+ .lab{grid-template-columns:1fr;gap:6px}
+ #scene{max-height:14svh}
+ #detail{max-height:12svh}
+ canvas{margin-block:4px}
+ .panel{padding-block:6px}
+ .transport,.micro-actions{margin-bottom:4px}
+ .controls{margin-top:4px;padding-top:4px}
+ .status{font-size:.81rem;line-height:1.32}
+ #mechanism,#conductivity{font-size:.81rem}
+ #conductivity{padding-top:4px}
+ footer p:first-child{font-size:.68rem}
+ nav{gap:4px}
+ nav button{flex:1;padding:6px 4px;font-size:.81rem}
+ .status{min-height:0}
+ #mechanism{margin:3px 0 5px}
+ .legend,.small,footer{font-size:.74rem}
+}
+@media(max-height:650px) and (min-width:721px){
+ main{gap:7px;padding-block:8px}
+ #scene{max-height:31svh}
+ #detail{max-height:22svh}
+ .panel{padding-block:8px}
+}
+@media(max-width:720px) and (max-height:770px){
+ #scene{max-height:12svh}
+ #detail{max-height:10svh}
+ .legend{line-height:1.25}
+ header{padding-top:4px}
+ main{gap:5px;padding-block:6px}
+ .transport button,.micro-actions button{padding-block:5px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="eyebrow">Laboratorio di chimica</p>
+<h1>Dissoluzione in acqua</h1>
+</header>
+<nav aria-label="Fenomeno da esplorare">
+<button id="ionization" type="button" aria-pressed="false">Ionizzazione</button>
+<button id="dissociation" type="button" aria-pressed="true">Dissociazione</button>
+<button id="molecular" type="button" aria-pressed="false">Dissoluzione molecolare</button>
+</nav>
+<div class="lab">
+<section class="panel" aria-labelledby="example">
+<div class="heading"><h2 id="example"></h2><p class="equation" id="equation"></p></div>
+<canvas id="scene" width="1000" height="440" role="img"></canvas>
+<p class="legend" id="legend"></p>
+<p class="status"><output id="count" aria-live="off"></output> <span id="status"></span></p>
+<div class="controls">
+<div class="transport">
+<button class="primary" id="play" type="button">Avvia</button>
+<button id="step" type="button">Un passo</button>
+<button id="reset" type="button">Ripristina modello</button>
+</div>
+<div class="slider-heading"><label for="progress">Avanzamento del modello</label><output id="percent" for="progress"></output></div>
+<input id="progress" type="range" min="0" max="100" step="1" value="0">
+</div>
+</section>
+<section class="panel" aria-labelledby="detailTitle">
+<div class="detail-heading"><h2 id="detailTitle"></h2><button id="enlarge" type="button" aria-haspopup="dialog">Ingrandisci</button></div>
+<canvas id="detail" width="500" height="242" role="img"></canvas>
+<div class="micro-tools">
+<div class="micro-actions" id="ionChoices">
+<button id="cation" aria-pressed="true" type="button">Na⁺</button>
+<button id="anion" aria-pressed="false" type="button">Cl⁻</button>
+</div>
+<label class="charge-option"><input id="charges" type="checkbox" checked> Mostra cariche e simboli</label>
+</div>
+<p id="mechanism"></p>
+<p id="conductivity"></p>
+</section>
+</div>
+<footer>
+<p>Modello qualitativo in 2D. Le particelle, la loro disposizione e i tempi sono schematici.</p>
+<p class="signature">Creato da Salvatore Oliveto - <a href="https://www.salvatoreoliveto.it/" target="_blank" rel="noopener noreferrer">www.salvatoreoliveto.it</a></p>
+</footer>
+</main>
+<dialog id="zoom" aria-labelledby="zoomTitle">
+<div class="heading"><h2 id="zoomTitle"></h2><form method="dialog"><button type="submit" autofocus>Chiudi</button></form></div>
+<canvas id="zoomCanvas" width="1500" height="726" role="img" aria-describedby="zoomCaption"></canvas>
+<div class="slider-heading"><label for="zoomProgress">Avanzamento del modello</label><output id="zoomPercent" for="zoomProgress"></output></div>
+<input id="zoomProgress" type="range" min="0" max="100" step="1" value="0">
+<p id="zoomCaption"></p>
+</dialog>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const scene = byId("scene").getContext("2d");
+const detail = byId("detail").getContext("2d");
+const zoom = byId("zoom");
+const zoomDetail = byId("zoomCanvas").getContext("2d");
+zoomDetail.scale(3,3);
+const zoomProgress = byId("zoomProgress");
+const progress = byId("progress");
+const play = byId("play");
+const step = byId("step");
+const charges = byId("charges");
+const colors = {positive:"#a64d10",negative:"#6550a0",oxygen:"#b73542",hydrogen:"#fff",outline:"#637a83",chlorine:"#426b35",sugar:"#185d71"};
+const models = {
+  ionization: {
+    title: "Cloruro di idrogeno (HCl)",
+    equation: "HCl(g) + H₂O(l) → H₃O⁺(aq) + Cl⁻(aq)",
+    detail: "Trasferimento di un protone",
+    legend: "Verde · cloro in HCl   |   Rosso · ossigeno   |   Viola · ione cloruro",
+    start: "All’inizio il cloruro di idrogeno è molecolare.",
+    running: "HCl trasferisce un protone a H₂O e si formano H₃O⁺ e Cl⁻.",
+    end: "Nella soluzione diluita sono presenti ioni idronio e cloruro.",
+    mechanism: "L’acqua accetta un protone da HCl. Si rompe il legame H–Cl e si forma il terzo legame O–H dello ione idronio.",
+    conductivity: "La soluzione conduce grazie agli ioni H₃O⁺ e Cl⁻."
+  },
+  dissociation: {
+    title: "Cloruro di sodio (NaCl)",
+    equation: "NaCl(s) → Na⁺(aq) + Cl⁻(aq)",
+    detail: "Idratazione degli ioni",
+    legend: "Arancione · ione sodio   |   Viola · ione cloruro   |   Rosso · ossigeno dell’acqua",
+    start: "Na⁺ e Cl⁻ sono già presenti nel reticolo.",
+    running: "L’acqua favorisce il distacco degli ioni e li idrata.",
+    end: "Gli ioni idratati sono dispersi nella soluzione.",
+    conductivity: "La soluzione conduce grazie agli ioni Na⁺ e Cl⁻."
+  },
+  molecular: {
+    title: "Saccarosio (C₁₂H₂₂O₁₁)",
+    equation: "C₁₂H₂₂O₁₁(s) → C₁₂H₂₂O₁₁(aq)",
+    detail: "Interazioni fra acqua e saccarosio",
+    legend: "Blu · saccarosio (schema)   |   Rosso · ossigeno   |   Bianco · idrogeno",
+    start: "Il cristallo è formato da molecole di saccarosio.",
+    running: "L’acqua forma legami a idrogeno con i gruppi –OH e favorisce il distacco delle molecole.",
+    end: "Le molecole di saccarosio sono disperse e restano integre.",
+    mechanism: "Il tratteggio mostra un esempio di legame a idrogeno fra un gruppo –OH del saccarosio e l’acqua.",
+    conductivity: "Il saccarosio è un non elettrolita. Quando si scioglie, non produce ioni."
+  }
+};
+const targets = [[871,105],[872,340],[727,230],[580,342],[725,108],[578,220],[725,348],[434,109],[442,345],[881,226],[580,105],[430,229]];
+const moleculeTargets = [[697,112],[518,223],[873,219],[695,338],[479,335],[873,361]];
+let mode = "dissociation";
+let time = 0;
+let frame = null;
+let previous = null;
+let positive = true;
+
+function circle(ctx, x, y, radius, fill, stroke) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = Math.max(1, radius * 0.09);
+    ctx.stroke();
+  }
+}
+
+function label(ctx, content, x, y, size, color, weight = 650) {
+  ctx.fillStyle = color;
+  ctx.font = weight + " " + size + "px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(content, x, y);
+}
+
+function ion(ctx, x, y, radius, isPositive, symbol = "") {
+  circle(ctx, x, y, radius, isPositive ? colors.positive : colors.negative);
+  if (symbol) label(ctx, symbol, x, y, radius * 0.79, "#fff", 750);
+}
+
+function water(ctx, x, y, direction, size, withLabels = false) {
+  // direction is the bisector from oxygen toward the two hydrogen atoms.
+  const ends = [-0.912, 0.912].map(offset => [
+    x + Math.cos(direction + offset) * size * 1.82,
+    y + Math.sin(direction + offset) * size * 1.82
+  ]);
+  ctx.strokeStyle = colors.outline;
+  ctx.lineWidth = size * 0.29;
+  for (const [hx, hy] of ends) {
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(hx, hy);
+    ctx.stroke();
+  }
+  circle(ctx, x, y, size, colors.oxygen);
+  for (const [hx, hy] of ends) circle(ctx, hx, hy, size * 0.53, colors.hydrogen, colors.outline);
+  if (withLabels) {
+    label(ctx, "O", x, y, size * 0.95, "#fff");
+    for (const [hx, hy] of ends) label(ctx, "H", hx, hy, size * 0.67, "#172a38");
+  }
+}
+
+function hydration(ctx, x, y, isPositive, orbit, size, withLabels = false) {
+  for (const angle of [-Math.PI / 2, Math.PI / 6, Math.PI * 5 / 6]) {
+    const ox = x + Math.cos(angle) * orbit;
+    const oy = y + Math.sin(angle) * orbit;
+    water(ctx, ox, oy, isPositive ? angle : angle + Math.PI, size, withLabels);
+  }
+}
+
+
+function line(ctx,x1,y1,x2,y2,stroke,width) {
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  ctx.moveTo(x1,y1);
+  ctx.lineTo(x2,y2);
+  ctx.stroke();
+}
+
+function sugar(ctx, x, y, scale, annotate) {
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(scale,scale);
+  ctx.fillStyle = colors.sugar;
+  ctx.beginPath();
+  ctx.roundRect(-41,-20,82,40,15);
+  ctx.fill();
+  if (annotate) label(ctx,"C₁₂H₂₂O₁₁",0,0,13,"#fff");
+  for (const [ox,oy] of [[-30,-26],[26,-26],[-23,26],[28,26]]) {
+    line(ctx,ox,oy,ox,oy * .63,colors.outline,3);
+    circle(ctx,ox,oy,5.5,colors.oxygen);
+  }
+  ctx.restore();
+}
+
+function pair(ctx,cx,cy,phase,spread,scale,show) {
+  ctx.save();
+  ctx.translate(cx,cy);
+  ctx.scale(scale,scale);
+  const split = phase >= .5;
+  const left = -39 - spread * 34;
+  const right = 37 + spread * 34;
+  const hydrogenX = split ? right - 28 : interpolate(left + 31,right - 28,phase * 2);
+  if (!split) line(ctx,left,0,hydrogenX,0,colors.outline,4);
+  line(ctx,right,0,right + 23,-28,colors.outline,4);
+  line(ctx,right,0,right + 23,28,colors.outline,4);
+  if (split) line(ctx,hydrogenX,0,right,0,colors.outline,4);
+  circle(ctx,left,0,22,split ? colors.negative : colors.chlorine);
+  circle(ctx,right,0,20,colors.oxygen);
+  for (const [x,y] of [[hydrogenX,0],[right+23,-28],[right+23,28]]) {
+    circle(ctx,x,y,10,colors.hydrogen,colors.outline);
+    if (show) label(ctx,"H",x,y,11,"#172a38");
+  }
+  if (show) {
+    label(ctx,split ? "Cl⁻" : "Cl",left,0,16,"#fff");
+    label(ctx,"O",right,0,15,"#fff");
+  }
+  ctx.restore();
+}
+
+const clamp = value => Math.max(0, Math.min(1,value));
+const interpolate = (start,end,fraction) => start + (end-start)*fraction;
+const smooth = value => value * value * (3 - 2*value);
+
+function renderScene() {
+  scene.clearRect(0,0,1000,440);
+  scene.fillStyle = "#d4ebed";
+  scene.fillRect(29,74,325,313);
+  const leftLabel = mode === "dissociation" ? "Reticolo ionico"
+    : mode === "molecular" ? "Cristallo molecolare" : "HCl a contatto con l’acqua";
+  label(scene,leftLabel,190,43,26,"#315867");
+  label(scene,"Acqua",660,43,28,"#315867");
+  for (const [x,y,direction] of [[357,97,2],[349,392,1],[963,115,-1],[648,402,-1],[374,232,3],[797,159,.6],[522,401,2.2],[794,400,-1.8],[961,274,-1],[649,157,-.5]]) {
+    water(scene,x,y,direction,11);
+  }
+  let affected = 0;
+  if (mode === "dissociation") {
+    for (let index = 0; index < targets.length; index++) {
+      const column = Math.floor(index / 3);
+      const row = index % 3;
+      const phase = clamp((time - ((3-column)*3+row)*.077) / .145);
+      const x = interpolate(96+column*62,targets[index][0],smooth(phase));
+      const y = interpolate(166+row*62,targets[index][1],smooth(phase));
+      const cation = (column+row)%2===0;
+      if (phase > .18) affected++;
+      if (phase > 0) {
+        scene.save();
+        scene.globalAlpha = Math.min(1,phase*2.7);
+        hydration(scene,x,y,cation,cation ? 42 : 51,8);
+        scene.restore();
+      }
+      ion(scene,x,y,28,cation,charges.checked ? (cation ? "Na⁺" : "Cl⁻") : "");
+    }
+  } else {
+    for (let index = 0; index < moleculeTargets.length; index++) {
+      const column = Math.floor(index/3);
+      const row = index%3;
+      const phase = clamp((time-(index*.14))/.27);
+      const [toX,toY] = moleculeTargets[index];
+      const molecular = mode === "molecular";
+      const move = smooth(molecular ? phase : clamp((phase-.5)*2));
+      const x = interpolate(260-column*144,toX,move);
+      const y = interpolate(117+row*105,toY,move);
+      if (molecular) {
+        if (phase > .18) affected++;
+        if (phase > 0) {
+          scene.save();
+          scene.globalAlpha = Math.min(1,phase*2.7);
+          water(scene,x-33,y-50,Math.PI/2,9);
+          water(scene,x+31,y+50,-Math.PI/2,9);
+          scene.restore();
+        }
+        sugar(scene,x,y,1.26,charges.checked);
+      } else {
+        if (phase >= .5) affected++;
+        pair(scene,x,y,phase,move,.79,charges.checked);
+      }
+    }
+  }
+  byId("count").textContent = mode === "ionization" ? affected + "/6 molecole di HCl ionizzate."
+    : mode === "molecular" ? affected + "/6 molecole di saccarosio disperse." : affected + "/12 ioni staccati.";
+}
+
+function drawDetail(ctx) {
+  ctx.clearRect(0,0,500,242);
+  if (mode === "dissociation") {
+    hydration(ctx,250,133,positive,positive ? 87 : 101,21,charges.checked);
+    ion(ctx,250,133,49,positive,charges.checked ? (positive ? "Na⁺" : "Cl⁻") : "");
+  } else if (mode === "ionization") {
+    const phase = clamp(time/.27);
+    pair(ctx,250,104,phase,smooth(clamp((phase-.5)*2)),2.07,charges.checked);
+    const left = phase < .5 ? "HCl" : "Cl⁻";
+    const right = phase < .5 ? "H₂O" : "H₃O⁺";
+    if (charges.checked) {
+      label(ctx,left,120,203,26,"#315867");
+      label(ctx,right,380,203,26,"#315867");
+    }
+  } else {
+    // Zoom on one donor group. The molecule badge represents the rest of the sugar.
+    sugar(ctx,84,105,1.48,charges.checked);
+    line(ctx,139,105,180,105,colors.outline,6);
+    line(ctx,180,105,223,105,colors.outline,6);
+    const waterX = interpolate(389,293,smooth(clamp(time/.34)));
+    water(ctx,waterX,105,0,29,charges.checked);
+    if (time > .08) {
+      ctx.save();
+      ctx.setLineDash([6,5]);
+      ctx.globalAlpha = clamp((time-.08)/.25);
+      line(ctx,238,105,waterX-30,105,colors.teal,4);
+      ctx.restore();
+    }
+    circle(ctx,180,105,26,colors.oxygen);
+    circle(ctx,223,105,14,colors.hydrogen,colors.outline);
+    if (charges.checked) {
+      label(ctx,"O",180,105,25,"#fff");
+      label(ctx,"H",223,105,16,"#172a38");
+    }
+    label(ctx,"Saccarosio",114,204,23,"#315867");
+    label(ctx,"Acqua",367,204,23,"#315867");
+  }
+}
+
+function renderDetail() {
+  drawDetail(detail);
+  if (mode === "dissociation") {
+    byId("mechanism").textContent = positive
+      ? "L’acqua orienta l’ossigeno (δ−) verso Na⁺. L’attrazione ione–dipolo stabilizza lo ione in soluzione."
+      : "L’acqua orienta gli idrogeni (δ+) verso Cl⁻. L’attrazione ione–dipolo stabilizza lo ione in soluzione.";
+  }
+  if (zoom.open) {
+    drawDetail(zoomDetail);
+    zoomProgress.value = Math.round(time*100);
+    byId("zoomPercent").textContent = zoomProgress.value + "%";
+    byId("zoomCaption").textContent = byId("mechanism").textContent;
+  }
+}
+
+function render() {
+  const model = models[mode];
+  const value = Math.round(time*100);
+  progress.value = value;
+  byId("percent").textContent = value + "%";
+  byId("status").textContent = time === 0 ? model.start : time === 1 ? model.end : model.running;
+  play.textContent = frame !== null ? "Pausa" : time === 1 ? "Riproduci" : time > 0 ? "Riprendi" : "Avvia";
+  step.disabled = time === 1;
+  renderScene();
+  renderDetail();
+}
+
+function pause() {
+  if (frame !== null) cancelAnimationFrame(frame);
+  frame = null;
+  previous = null;
+}
+
+function seek(value) {
+  pause();
+  time = value;
+  render();
+}
+
+function tick(timestamp) {
+  if (previous !== null) time = Math.min(1,time + Math.min(timestamp-previous,100)/10000);
+  previous = timestamp;
+  frame = time < 1 ? requestAnimationFrame(tick) : null;
+  if (frame === null) previous = null;
+  render();
+}
+
+function selectModel(next) {
+  if (mode !== next) positive = true;
+  mode = next;
+  const model = models[mode];
+  for (const key of Object.keys(models)) byId(key).setAttribute("aria-pressed",String(key===mode));
+  byId("example").textContent = model.title;
+  byId("equation").textContent = model.equation;
+  byId("detailTitle").textContent = model.detail;
+  byId("legend").textContent = model.legend;
+  byId("mechanism").textContent = model.mechanism || "";
+  byId("conductivity").textContent = model.conductivity;
+  byId("scene").setAttribute("aria-label",model.title + ". Le particelle si spostano dalla zona del soluto verso l’acqua.");
+  byId("detail").setAttribute("aria-label",model.detail + ". La descrizione testuale è sotto il disegno.");
+  byId("ionChoices").hidden = mode !== "dissociation";
+  updateIonControls();
+  seek(0);
+}
+
+function updateIonControls() {
+  byId("cation").setAttribute("aria-pressed",String(positive));
+  byId("anion").setAttribute("aria-pressed",String(!positive));
+}
+for (const key of Object.keys(models)) byId(key).addEventListener("click",() => selectModel(key));
+play.addEventListener("click",() => {
+  if (frame !== null) pause();
+  else {
+    if (time === 1) time = 0;
+    frame = requestAnimationFrame(tick);
+  }
+  render();
+});
+step.addEventListener("click",() => seek(Math.min(1,(Math.round(time*100)+10)/100)));
+byId("reset").addEventListener("click",() => seek(0));
+progress.addEventListener("input",() => seek(Number(progress.value)/100));
+charges.addEventListener("change",render);
+byId("enlarge").addEventListener("click",() => {
+  byId("zoomTitle").textContent = models[mode].detail;
+  byId("zoomCanvas").setAttribute("aria-label",models[mode].detail);
+  zoom.showModal();
+  renderDetail();
+});
+zoomProgress.addEventListener("input",() => seek(Number(zoomProgress.value)/100));
+byId("cation").addEventListener("click",() => { positive=true; updateIonControls(); renderDetail(); });
+byId("anion").addEventListener("click",() => { positive=false; updateIonControls(); renderDetail(); });
+selectModel(mode);
+</script>
+</body>
+</html>
