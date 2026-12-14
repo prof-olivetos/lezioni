@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evoluzione delle stelle | Simulatore didattico</title>
+<style>
+:root{color-scheme:dark;--bg:#090e1b;--panel:#111a2b;--edge:#28364c;--text:#f2f5fc;--muted:#b0bfd5;--cyan:#83eadf;--gold:#ffce90;font-family:system-ui,Segoe UI,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 20% 0%,#19233c,var(--bg) 60%);color:var(--text);overflow:hidden}
+main{width:min(1480px,100%);height:100dvh;margin:auto;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:clamp(7px,1.35vh,14px);padding:clamp(8px,2vh,22px) clamp(10px,2.4vw,36px)}
+h1,h2,p{margin:0}
+header{display:flex;align-items:end;justify-content:space-between;gap:8px 20px}
+h1{font-size:clamp(1.45rem,3.8vw,3rem);line-height:1.04;letter-spacing:-.045em}
+.intro{color:var(--muted);font-size:clamp(.72rem,1.16vw,.93rem);padding-top:4px}
+.model{color:var(--muted);font-size:.76rem;text-align:right}
+.mass{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+button,input{font:inherit}
+button{color:var(--text);background:#162136;border:1px solid var(--edge);border-radius:8px;cursor:pointer}
+button:hover{border-color:var(--cyan)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.mass button{display:grid;grid-template-columns:auto 1fr;align-items:center;text-align:left;gap:8px;padding:7px 10px;min-width:0}
+.mass button[aria-pressed=true]{background:#193239;border-color:#72c6c0}
+.orb{width:12px;height:12px;border-radius:50%;background:var(--star);box-shadow:0 0 10px var(--star)}
+.mass strong,.mass small{display:block}
+.mass strong{font-size:clamp(.76rem,1.45vw,1.06rem);white-space:nowrap}
+.mass small{color:var(--muted);font-size:clamp(.6rem,1.1vw,.77rem)}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr);min-height:0;gap:inherit}
+.panel{min-width:0;min-height:0;border:1px solid var(--edge);border-radius:13px;background:var(--panel);overflow:hidden}
+.scene{display:grid;grid-template-rows:minmax(0,1fr) auto}
+.sky{position:relative;min-height:0;background:#080e1c;isolation:isolate}
+canvas{display:block;width:100%;height:100%}
+.sky canvas{position:absolute;inset:0}
+.sky span{position:absolute;bottom:6px;right:9px;color:#c1cde0;font-size:.67rem}
+.details{padding:clamp(7px,1.7vh,16px);display:grid;gap:clamp(4px,.8vh,9px);border-top:1px solid var(--edge)}
+#phase{font-size:clamp(1rem,2.4vw,1.7rem);line-height:1.06;letter-spacing:-.025em}
+#description{font-size:clamp(.72rem,1.25vw,.94rem);color:var(--muted);line-height:1.28;min-height:2.56em}
+.metrics{display:grid;grid-template-columns:1fr 1fr 1.12fr;gap:5px}
+.metric{border-top:1px solid var(--edge);padding-top:5px;min-width:0}
+.metric span,.metric strong{display:block}
+.metric span{font-size:clamp(.56rem,1vw,.75rem);color:var(--muted)}
+.metric strong{font-size:clamp(.65rem,1.35vw,1rem);color:var(--gold);font-variant-numeric:tabular-nums}
+.chart{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.chart-title{padding:clamp(6px,1.3vh,12px) 11px 0}
+.chart-title h2{font-size:clamp(.94rem,1.8vw,1.3rem)}
+.plot{position:relative;min-height:0}
+.plot canvas{position:absolute;inset:0}
+#chart-note{min-height:2.2em;padding:1px 10px 6px;font-size:clamp(.62rem,1.07vw,.8rem);color:var(--muted);line-height:1.18}
+.timeline{padding:clamp(6px,1.2vh,12px);display:grid;gap:6px}
+.transport{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:6px}
+.transport button{padding:4px 9px;font-size:clamp(.68rem,1.1vw,.85rem);min-height:28px}
+#play{min-width:70px;color:var(--cyan)}
+.scrub{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:7px;font-size:clamp(.62rem,1vw,.78rem);color:var(--muted)}
+input[type=range]{width:100%;min-width:0;margin:0;accent-color:var(--cyan);cursor:pointer}
+.steps{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:5px}
+.steps button{display:flex;gap:6px;justify-content:center;align-items:center;min-height:29px;font-size:clamp(.57rem,1vw,.77rem);padding:3px;line-height:1.12}
+.steps button[aria-current=step]{background:#193239;border-color:#72c6c0;color:var(--cyan)}
+.steps b{font-size:.7rem;opacity:.82}
+footer{color:var(--muted);text-align:center;font-size:clamp(.61rem,1vw,.79rem);line-height:1.25}
+footer a{color:inherit;text-underline-offset:2px}
+@media(max-width:680px){
+  header{display:block}.model{display:none}.workspace{grid-template-columns:1fr;grid-template-rows:minmax(0,.84fr) minmax(0,1fr)}
+  .scene{grid-template-columns:32% minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .details{border-top:0;border-left:1px solid var(--edge);align-content:center}
+  .mass button{grid-template-columns:1fr;gap:0;padding:5px 6px;text-align:center}.orb{display:none}
+  .steps button{flex-direction:column;gap:2px}.sky span{font-size:.55rem;bottom:4px;right:4px}
+}
+@media(max-height:570px){
+  main{gap:5px;padding-block:5px}.intro{font-size:.65rem}.model{font-size:.65rem}
+  .chart-title{padding-top:4px}.timeline{gap:4px}.mass button{padding-block:3px}
+  .details{gap:3px;padding-block:5px}.metric{padding-top:2px}
+}
+@media(max-width:680px) and (max-height:520px){.workspace{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);grid-template-rows:minmax(0,1fr)}.scene{grid-template-columns:1fr;grid-template-rows:minmax(28px,1fr) auto}.details{border-left:0;border-top:1px solid var(--edge)}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>Evoluzione delle stelle</h1><p class="intro">Scegli una massa iniziale e segui la stella nel diagramma H–R.</p></div>
+  <p class="model">Stelle singole · Modello didattico</p>
+</header>
+<nav class="mass" aria-label="Massa iniziale della stella" id="masses"></nav>
+<div class="workspace">
+  <section class="panel scene" aria-labelledby="phase">
+    <div class="sky"><canvas id="star" aria-hidden="true"></canvas><span>Immagine non in scala</span></div>
+    <div class="details">
+      <h2 id="phase" aria-live="polite"></h2>
+      <p id="description"></p>
+      <div class="metrics">
+        <div class="metric"><span>Temperatura</span><strong id="temperature"></strong></div>
+        <div class="metric"><span>Luminosità</span><strong id="luminosity"></strong></div>
+        <div class="metric"><span>Durata seq. princ.</span><strong id="lifetime"></strong></div>
+      </div>
+    </div>
+  </section>
+  <section class="panel chart" aria-labelledby="chart-title">
+    <div class="chart-title"><h2 id="chart-title">Diagramma H–R</h2></div>
+    <div class="plot"><canvas id="hr" role="img" aria-label="Diagramma con temperatura decrescente verso destra e luminosità crescente verso l’alto"></canvas></div>
+    <p id="chart-note"></p>
+  </section>
+</div>
+<section class="panel timeline" aria-label="Controlli dell’evoluzione">
+  <div class="transport">
+    <button id="play" type="button">▶ Avvia</button>
+    <button id="reset" type="button">↺ Inizio</button>
+    <label class="scrub" for="progress"><span>Avanzamento <span id="scale">(fasi, non anni)</span></span><input id="progress" type="range" min="0" max="499" step="1"></label>
+  </div>
+  <div class="steps" id="steps"></div>
+</section>
+<footer>Creato da Salvatore Oliveto · <a href="https://www.salvatoreoliveto.it/">www.salvatoreoliveto.it</a> · <a href="https://science.nasa.gov/universe/stars/" target="_blank" rel="noopener">NASA</a> · <a href="https://openstax.org/books/astronomy-2e/pages/18-4-the-h-r-diagram" target="_blank" rel="noopener">OpenStax</a> · <a href="https://doi.org/10.1086/304125" target="_blank" rel="noopener">Nane rosse</a></footer>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const protostar = 'Il gas della nube collassa per gravità. La protostella si scalda mentre si contrae.';
+const hydrogen = 'Nel nucleo l’idrogeno si fonde in elio. La stella trascorre in questa fase gran parte della sua vita.';
+const explosion = 'Il nucleo collassa. In questo scenario gli strati esterni vengono espulsi in una supernova.';
+const presets = [
+  {
+    mass:'0,1', label:'Nana rossa', color:'#ff9676', lifetime:'~10.000 mld di anni',
+    stages:[
+      ['Protostella',protostar,'proto',[[3100,.10],[2800,.001]]],
+      ['Sequenza principale','La nana rossa consuma idrogeno molto lentamente. Questa fase supera di molto l’età attuale dell’Universo.','star',[[2800,.001],[3100,.002]]],
+      ['Nana blu','In un futuro remoto i modelli prevedono che la stella diventi più calda e luminosa mentre esaurisce l’idrogeno.','star',[[3100,.002],[5800,.06]]],
+      ['Nana bianca','I modelli prevedono un residuo di elio che si raffredda e si affievolisce.','dwarf',[[5800,.06],[9500,.008],[3500,.00013]]]
+    ]
+  },
+  {
+    mass:'1', label:'Come il Sole', color:'#ffd594', lifetime:'~10 mld di anni',
+    stages:[
+      ['Protostella',protostar,'proto',[[4000,8],[4400,1.4],[5772,1]]],
+      ['Sequenza principale',hydrogen,'star',[[5772,1],[5850,1.7]]],
+      ['Gigante rossa','Quando l’idrogeno nel nucleo si esaurisce, il nucleo si contrae e l’involucro si espande e si raffredda. Segue la fusione dell’elio.','giant',[[5850,1.7],[4200,45],[3400,2100],[4750,65],[3350,3500]]],
+      ['Nebulosa planetaria','Gli strati esterni espulsi formano una nube. Nel diagramma segui il nucleo caldo che illumina il gas.','nebula',[[3350,3500],[6200,3500],[45000,3000],[90000,1500]]],
+      ['Nana bianca','Il nucleo esposto, ricco di carbonio e ossigeno, si raffredda e perde luminosità.','dwarf',[[90000,1500],[78000,9],[26000,.09],[6500,.00035]]]
+    ]
+  },
+  {
+    mass:'12', label:'Stella massiccia', color:'#a9cfff', lifetime:'~20 mln di anni',
+    stages:[
+      ['Protostella',protostar,'proto',[[4300,800],[9000,3700],[25000,11000]]],
+      ['Sequenza principale',hydrogen,'star',[[25000,11000],[21800,23500]]],
+      ['Supergigante rossa','L’involucro si espande. Nel nucleo si succedono fusioni che producono elementi sempre più pesanti, fino al ferro.','giant',[[21800,23500],[9000,34000],[3500,65000]]],
+      ['Supernova',explosion,'burst',null],
+      ['Stella di neutroni','Resta un nucleo estremamente denso, composto soprattutto da neutroni.','neutron',null]
+    ]
+  },
+  {
+    mass:'35', label:'Stella molto massiccia', color:'#99adff', lifetime:'~5 mln di anni',
+    stages:[
+      ['Protostella',protostar,'proto',[[4700,8500],[13000,75000],[42000,220000]]],
+      ['Sequenza principale',hydrogen,'star',[[42000,220000],[32000,400000]]],
+      ['Supergigante','La stella perde parte dell’involucro con venti intensi. Nel nucleo proseguono fusioni fino alla formazione del ferro.','giant',[[32000,400000],[13500,450000],[4800,520000]]],
+      ['Collasso del nucleo','Terminata la fusione nel nucleo, la gravità lo fa collassare. In questo scenario il collasso forma un buco nero.','collapse',null],
+      ['Buco nero','Il nucleo collassato forma un orizzonte degli eventi, oltre il quale neppure la luce può sfuggire. L’anello raffigura gas circostante.','blackhole',null]
+    ]
+  }
+];
+const log = Math.log10;
+const fmt = new Intl.NumberFormat('it-IT',{maximumSignificantDigits:3});
+const maxProgress = preset => preset.stages.length * 100 - 1;
+let preset = presets[1];
+let position = 100;
+let active = -1;
+let playing = false;
+let frame = 0;
+let lastTime = 0;
+const readout = byId('progress');
+const starCanvas = byId('star');
+const hrCanvas = byId('hr');
+const steps = byId('steps');
+const colors = [[2500,[255,118,81]],[4000,[255,163,105]],[5800,[255,215,155]],[8000,[240,243,255]],[15000,[181,216,255]],[45000,[137,174,255]]];
+const lerp = (a,b,t) => a+(b-a)*t;
+function stellarColor(temp) {
+  const idx = colors.findIndex(entry => entry[0] >= temp);
+  if (idx === 0) return colors[0][1].join(',');
+  if (idx === -1) return colors.at(-1)[1].join(',');
+  const [a,start] = colors[idx-1];
+  const [b,end] = colors[idx];
+  return start.map((value,i) => Math.round(lerp(value,end[i],(temp-a)/(b-a)))).join(',');
+}
+function sample(points, time) {
+  if (!points) return null;
+  const offset = time*(points.length-1);
+  const i = Math.min(points.length-2,Math.floor(offset));
+  return points[i].map((value,k) => 10**lerp(log(value),log(points[i+1][k]),offset-i));
+}
+function setupCanvas(canvas) {
+  const {width:w,height:h} = canvas.getBoundingClientRect();
+  if (w < 1 || h < 1) return null;
+  const scale = Math.min(2,window.devicePixelRatio || 1);
+  const width = Math.round(w*scale), height = Math.round(h*scale);
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(scale,0,0,scale,0,0);
+  ctx.clearRect(0,0,w,h);
+  return {ctx,w,h};
+}
+function seeded(seed) {
+  return () => {
+    seed = (Math.imul(seed,1664525)+1013904223)>>>0;
+    return seed/4294967296;
+  };
+}
+function haze(ctx,x,y,r,color,intensity) {
+  const glow = ctx.createRadialGradient(x,y,0,x,y,r);
+  glow.addColorStop(0,'rgba('+color+','+intensity+')');
+  glow.addColorStop(1,'rgba('+color+',0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(x-r,y-r,2*r,2*r);
+}
+function disk(ctx,x,y,r,color,dark) {
+  const surface = ctx.createRadialGradient(x-r*.28,y-r*.33,0,x,y,r);
+  surface.addColorStop(0,dark ? '#131022' : '#fff8ec');
+  surface.addColorStop(.58,dark ? '#05050a' : 'rgb('+color+')');
+  surface.addColorStop(1,dark ? '#020207' : 'rgba('+color+',.55)');
+  ctx.beginPath();
+  ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fillStyle = surface;
+  ctx.fill();
+  if (dark) return;
+  ctx.save();
+  ctx.clip();
+  const random = seeded(913);
+  for (let i=0;i<150;i++) {
+    const angle = random()*Math.PI*2;
+    const d = Math.sqrt(random())*r;
+    const size = r*(.02+random()*.09);
+    haze(ctx,x+Math.cos(angle)*d,y+Math.sin(angle)*d,size,i%3 ? '255,252,239' : '70,33,50',.24);
+  }
+  ctx.restore();
+}
+function drawStar(kind,point,time) {
+  const canvas = setupCanvas(starCanvas);
+  if (!canvas) return;
+  const {ctx,w,h} = canvas;
+  const unit = Math.min(w,h);
+  const x = w*.5, y = h*.49;
+  const random = seeded(262);
+  const color = point ? stellarColor(point[0]) : '160,201,255';
+  haze(ctx,x,y,unit*.7,'70,89,158',.29);
+  for (let i=0;i<105;i++) {
+    ctx.fillStyle = 'rgba(217,232,255,'+(.14+random()*.56)+')';
+    ctx.fillRect(random()*w,random()*h,.45+random()*1.25,.65);
+  }
+  let radius = unit*.15;
+  if (point) {
+    const solarRadius = Math.sqrt(point[1])*(5772/point[0])**2;
+    radius = unit*Math.min(.35,Math.max(.038,.145+.075*log(solarRadius)));
+  }
+  if (kind === 'proto' || kind === 'nebula' || kind === 'burst' || kind === 'collapse' || kind === 'blackhole') {
+    const spread = unit*(kind === 'burst' ? .16+.25*time : .26);
+    const flatten = kind === 'blackhole' ? .29 : kind === 'proto' ? .43 : .65;
+    const palette = kind === 'blackhole' || kind === 'proto' || kind === 'collapse'
+      ? ['255,99,53','255,192,109','142,83,143'] : ['131,177,255','115,224,210','225,110,184'];
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(kind === 'proto' ? -.32 : -.22);
+    for (let i=0;i<185;i++) {
+      const angle = random()*Math.PI*2;
+      const d = spread*(.65+random()*.58+.12*Math.sin(angle*5));
+      haze(ctx,Math.cos(angle)*d,Math.sin(angle)*d*flatten,unit*(.02+random()*.08),palette[i%3],.09+random()*.18);
+    }
+    ctx.restore();
+    radius = unit*(kind === 'blackhole' ? .126 : kind === 'proto' ? .085 : kind === 'collapse' ? lerp(.13,.045,time) : .035);
+  }
+  if (kind === 'neutron') radius = unit*.028;
+  if (kind !== 'blackhole') haze(ctx,x,y,radius*2.35,color,.54);
+  disk(ctx,x,y,radius,color,kind === 'blackhole');
+}
+
+const guide = [[42000,380000],[28000,22000],[15000,1000],[9900,55],[7600,7],[5772,1],[4700,.30],[3900,.064],[3150,.007],[2600,.00045]];
+const superscripts = {'-':'⁻',0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶'};
+function drawChart(point,index,time) {
+  const canvas = setupCanvas(hrCanvas);
+  if (!canvas) return;
+  const {ctx,w,h} = canvas;
+  const small = w<425;
+  const font = small ? 10 : 12;
+  const left = small ? 43 : 54, right = w-10, top = 7, bottom = h-font-24;
+  if (right-left<75 || bottom-top<30) return;
+  const chartW = right-left, chartH = bottom-top;
+  const x = t => left+(log(100000)-log(t))/(log(100000)-log(2400))*chartW;
+  const y = l => top+(6-log(l))/10*chartH;
+  const move = (p,first) => ctx[first?'moveTo':'lineTo'](x(p[0]),y(p[1]));
+  ctx.font = font+'px system-ui';
+  const backdrop = ctx.createLinearGradient(left,0,right,0);
+  backdrop.addColorStop(0,'#1b2c4b');
+  backdrop.addColorStop(.62,'#142139');
+  backdrop.addColorStop(1,'#392332');
+  ctx.fillStyle = backdrop;
+  ctx.fillRect(left,top,chartW,chartH);
+  ctx.strokeStyle = '#7889a144';
+  ctx.lineWidth = 1;
+  ctx.fillStyle = '#c6d3e6';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  for (let power=-4;power<=6;power+=2) {
+    const yy = y(10**power);
+    ctx.beginPath(); ctx.moveTo(left,yy); ctx.lineTo(right,yy); ctx.stroke();
+    ctx.fillText(power===0?'1':'10'+String(power).split('').map(v=>superscripts[v]).join(''),left-5,yy);
+  }
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  const ticks = small ? [[100000,'100k'],[20000,'20k'],[6000,'6k'],[2500,'2,5k']]
+    : [[100000,'100.000'],[30000,'30.000'],[10000,'10.000'],[6000,'6.000'],[3500,'3.500']];
+  for (const [t,label] of ticks) {
+    const xx = x(t);
+    ctx.beginPath(); ctx.moveTo(xx,top); ctx.lineTo(xx,bottom); ctx.stroke();
+    const half = ctx.measureText(label).width/2;
+    ctx.fillText(label,Math.max(left+half,Math.min(right-half,xx)),bottom+4);
+  }
+  ctx.fillText('Temperatura (K) · decresce →',(left+right)/2,bottom+font+9);
+  ctx.save();
+  ctx.translate(font-1,(top+bottom)/2);
+  ctx.rotate(-Math.PI/2);
+  ctx.fillText('Luminosità (L☉)',0,0);
+  ctx.restore();
+  ctx.save();
+  ctx.beginPath(); ctx.rect(left,top,chartW,chartH); ctx.clip();
+  ctx.beginPath(); guide.forEach((p,i)=>move(p,i===0));
+  ctx.strokeStyle = '#b7cafa38'; ctx.lineWidth = small?8:14; ctx.stroke();
+  ctx.strokeStyle = '#b7cafa69'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#d5dfef';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  ctx.fillText('Supergiganti',x(5700),y(155000));
+  ctx.fillText('Giganti',x(3750),y(430));
+  ctx.fillText('Nane bianche',x(24000),y(.0011));
+  ctx.fillText(small?'Seq. principale':'Sequenza principale',x(16500),y(3));
+  ctx.lineWidth = 1.55;
+  ctx.strokeStyle = '#90d8d1a0';
+  ctx.setLineDash([4,4]);
+  for (const stage of preset.stages) {
+    if (!stage[3]) continue;
+    ctx.beginPath(); stage[3].forEach((p,i)=>move(p,i===0)); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.lineWidth = 2.15;
+  ctx.strokeStyle = '#86eadf';
+  for (let i=0;i<=index;i++) {
+    const points = preset.stages[i][3];
+    if (!points) continue;
+    ctx.beginPath();
+    if (i<index) points.forEach((p,j)=>move(p,j===0));
+    else {
+      const stop = Math.floor(time*(points.length-1));
+      points.slice(0,stop+1).forEach((p,j)=>move(p,j===0));
+      move(point,false);
+    }
+    ctx.stroke();
+  }
+  if (point) {
+    const px=x(point[0]), py=y(point[1]);
+    haze(ctx,px,py,14,'131,234,223',.8);
+    ctx.beginPath(); ctx.arc(px,py,5,0,Math.PI*2);
+    ctx.fillStyle='#ffdcac'; ctx.fill();
+    ctx.lineWidth=1.5; ctx.strokeStyle='#20262e'; ctx.stroke();
+  }
+  ctx.restore();
+}
+function render() {
+  const index = Math.floor(position/100);
+  const time = Math.min(1,(position-index*100)/99);
+  const [name,description,kind,points] = preset.stages[index];
+  const point = sample(points,time);
+  readout.value = Math.floor(position);
+  readout.setAttribute('aria-valuetext',name+', fase '+(index+1)+' di '+preset.stages.length);
+  if (index !== active) {
+    byId('phase').textContent = name;
+    byId('description').textContent = description;
+    const offChart = kind === 'burst' ? 'La supernova è un evento transitorio, qui senza posizione H–R.' 
+      : kind === 'neutron' ? 'La stella di neutroni è fuori dall’intervallo di temperatura mostrato.'
+      : 'Il modello non assegna una posizione H–R a questa fase.';
+    byId('chart-note').textContent = point ? 'Stella attuale in oro · Percorso seguito in turchese · Valori indicativi' : offChart;
+    [...steps.children].forEach((button,i) => {
+      if (i===index) button.setAttribute('aria-current','step');
+      else button.removeAttribute('aria-current');
+    });
+    active = index;
+  }
+  byId('lifetime').textContent = preset.lifetime;
+  byId('temperature').textContent = point ? fmt.format(point[0])+' K' : '—';
+  byId('luminosity').textContent = point ? fmt.format(point[1])+' L☉' : '—';
+  drawStar(kind,point,time);
+  drawChart(point,index,time);
+}
+function pause() {
+  playing = false;
+  cancelAnimationFrame(frame);
+  byId('play').textContent = '▶ Avvia';
+}
+function seek(value) {
+  pause();
+  position = value;
+  render();
+}
+function selectPreset(selected) {
+  pause();
+  preset = selected;
+  position = 100;
+  active = -1;
+  [...byId('masses').children].forEach((button,i)=>button.setAttribute('aria-pressed',String(presets[i]===preset)));
+  readout.max = maxProgress(preset);
+  steps.replaceChildren(...preset.stages.map(([name],i)=>{
+    const button = document.createElement('button');
+    button.type = 'button';
+    const number = document.createElement('b');
+    number.textContent = i+1;
+    number.setAttribute('aria-hidden','true');
+    const label = document.createElement('span');
+    label.textContent = name;
+    button.append(number,label);
+    button.addEventListener('click',()=>seek(i*100));
+    return button;
+  }));
+  render();
+}
+function advance(now) {
+  if (!playing) return;
+  position = Math.min(maxProgress(preset),position+Math.max(0,Math.min(now-lastTime,50))*.027);
+  lastTime = now;
+  render();
+  if (position>=maxProgress(preset)) pause();
+  else frame = requestAnimationFrame(advance);
+}
+for (const selected of presets) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.innerHTML = '<i class="orb" aria-hidden="true"></i><span><strong>'+selected.mass+' M☉</strong><small>'+selected.label+'</small></span>';
+  button.style.setProperty('--star',selected.color);
+  button.addEventListener('click',()=>selectPreset(selected));
+  byId('masses').append(button);
+}
+byId('play').addEventListener('click',()=>{
+  if (playing) return pause();
+  if (position>=maxProgress(preset)) position=0;
+  playing = true;
+  lastTime = performance.now();
+  byId('play').textContent = 'Ⅱ Pausa';
+  frame = requestAnimationFrame(advance);
+});
+byId('reset').addEventListener('click',()=>seek(0));
+readout.addEventListener('input',()=>seek(Number(readout.value)));
+selectPreset(preset);
+const observer = new ResizeObserver(render);
+observer.observe(starCanvas);
+observer.observe(hrCanvas);
+</script>
+</body>
+</html>
