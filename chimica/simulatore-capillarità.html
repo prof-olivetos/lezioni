@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capillarità · Acqua e mercurio</title>
+<style>
+:root{color-scheme:light;--ink:#172e35;--muted:#465d61;--line:#d5e4e0;--accent:#00665d;--paper:#eef5f2}
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;overflow:hidden;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{position:absolute;top:clamp(8px,2.4dvh,26px);left:50%;width:min(1120px,calc(100% - 32px));transform:translateX(-50%) scale(var(--fit,1));transform-origin:top center}
+h1,h2,h3,p,figure,fieldset{margin:0}
+header{margin-bottom:clamp(8px,2dvh,18px)}
+h1{font-size:clamp(2rem,4.6vw,4.2rem);line-height:1;letter-spacing:-.06em;margin-bottom:6px}
+header p{font-size:clamp(.83rem,1.5vw,1.06rem);color:var(--muted)}
+.lab{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+.scene,.lesson{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 20px #173a390b;min-width:0}
+.scene{overflow:hidden}
+.scene h2{padding:9px 14px}
+h2{font-size:1.04rem;letter-spacing:-.018em}
+canvas{display:block;width:100%;height:clamp(175px,46dvh,420px);background:#102a38}
+figcaption{padding:7px 14px;color:var(--muted);font-size:.77rem;display:flex;align-items:center;gap:7px}
+.fig-line{display:inline-block;width:20px;border-top:2px dashed #516c72;flex:none}
+.lesson{padding:14px;display:grid;gap:10px}
+.controls{display:grid;gap:8px}
+fieldset{border:0;padding:0;min-width:0}
+legend{font-size:.86rem;font-weight:750;margin-bottom:4px;padding:0}
+.choices{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}
+.choices label{position:relative;cursor:pointer;min-width:0}
+.choices input{position:absolute;width:1px;height:1px;opacity:0}
+.choices span{display:grid;place-items:center;min-height:34px;padding:3px 4px;border:1px solid var(--line);border-radius:8px;font-size:.85rem;font-weight:650;text-align:center}
+.choices input:checked+span{background:#ddf0e9;color:#00584f;border-color:#629a90}
+.choices input:focus-visible+span,a:focus-visible{outline:2px solid #006e64;outline-offset:3px}
+.result{border-radius:9px;background:#e6f4f0;border-left:3px solid #007b70;padding:7px 9px}
+.result h2{color:#005d54}
+.result p,.card p,.try{font-size:.85rem;line-height:1.32}
+.chemistry h2{margin-bottom:5px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.card{padding:7px 8px;border-radius:8px;background:var(--card-bg);border-top:2px solid var(--card-color);overflow-wrap:break-word}
+.cohesion{--card-bg:#fff3e7;--card-color:#974811}
+.adhesion{--card-bg:#f3eefb;--card-color:#684895}
+.card h3{color:var(--card-color);font-size:.88rem;margin-bottom:2px}
+.try{color:var(--muted)}
+footer{position:absolute;inset:auto 0 0;text-align:center;padding:5px 8px;color:var(--muted);font-size:.76rem}
+footer a{color:var(--accent);font-weight:700}
+@media(min-width:1050px){.controls{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
+@media(max-width:670px) and (orientation:portrait){
+  main{width:calc(100% - 20px)}
+  .lab{grid-template-columns:1fr;gap:7px}
+  .lesson{padding:8px;gap:7px}
+  canvas{height:clamp(145px,29dvh,235px)}
+  .scene h2{padding:5px 9px}
+  figcaption{padding:4px 9px}
+  .card{padding:5px 6px}
+}
+@media(orientation:landscape) and (max-height:520px){
+  main{width:calc(100% - 20px)}
+  .lesson{padding:7px;gap:5px}
+  .controls{gap:4px}
+  .scene h2{padding:4px 9px}
+  canvas{height:clamp(130px,52dvh,250px)}
+  figcaption,.result,.card{padding:4px 6px}
+  .choices span{min-height:27px}
+  .card p,.try,.result p{font-size:.77rem}
+}
+.molecule-sketch{display:block;width:100%;max-width:230px;height:auto;margin:2px auto}
+.molecule-sketch[hidden],.water-key[hidden]{display:none}
+.water-key{font-size:.77rem;color:var(--muted);margin:5px 0 0}
+.key-dots{display:inline-block;width:17px;border-top:2px dotted currentColor;margin-inline-end:4px;vertical-align:middle}
+@media(orientation:landscape) and (max-height:520px){.molecule-sketch{max-width:155px}}
+</style>
+</head>
+<body>
+<main id="dashboard">
+<header>
+<h1>Capillarità</h1>
+<p>Perché l’acqua sale nel vetro e il mercurio scende?</p>
+</header>
+<div class="lab">
+<figure class="scene" aria-labelledby="scene-title">
+<h2 id="scene-title">Nel tubo di vetro</h2>
+<canvas id="scene" role="img"></canvas>
+<figcaption><span class="fig-line" aria-hidden="true"></span>Livello del liquido nella vaschetta</figcaption>
+</figure>
+<section class="lesson" aria-label="Esperimento guidato">
+<div class="controls">
+<fieldset>
+<legend>Liquido</legend>
+<div class="choices">
+<label><input name="liquid" type="radio" value="water" checked><span>Acqua</span></label>
+<label><input name="liquid" type="radio" value="mercury"><span>Mercurio</span></label>
+</div>
+</fieldset>
+<fieldset>
+<legend>Larghezza del tubo</legend>
+<div class="choices">
+<label><input name="tube" type="radio" value="narrow" checked><span>Stretto</span></label>
+<label><input name="tube" type="radio" value="medium"><span>Medio</span></label>
+<label><input name="tube" type="radio" value="wide"><span>Largo</span></label>
+</div>
+</fieldset>
+</div>
+<div class="result" aria-live="polite" aria-atomic="true">
+<h2 id="observation"></h2>
+<p id="meniscus"></p>
+</div>
+<div class="chemistry">
+<h2>Che cosa succede tra le particelle?</h2>
+<div class="cards">
+<article class="card cohesion">
+<h3>Coesione · nel liquido</h3>
+<canvas class="molecule-sketch" id="cohesion-sketch" width="420" height="188" role="img" aria-label="Due molecole di acqua. L’ossigeno con carica parziale negativa di una molecola attrae l’idrogeno con carica parziale positiva dell’altra." hidden></canvas>
+<p id="cohesion"></p>
+</article>
+<article class="card adhesion">
+<h3>Adesione · al vetro</h3>
+<canvas class="molecule-sketch" id="adhesion-sketch" width="420" height="188" role="img" aria-label="Un gruppo Si–O–H sulla superficie del vetro forma un legame a idrogeno con l’ossigeno di una molecola di acqua." hidden></canvas>
+<p id="adhesion"></p>
+</article>
+</div>
+<p class="water-key" id="water-key" hidden><span class="key-dots" aria-hidden="true"></span>Legame a idrogeno. δ− e δ+ indicano cariche parziali.</p>
+</div>
+<p class="try"><strong>Prova:</strong> passa da tubo largo a tubo stretto. In quale caso il livello si allontana di più dalla linea tratteggiata?</p>
+</section>
+</div>
+</main>
+<footer id="signature">Creato da Salvatore Oliveto - <a href="https://www.salvatoreoliveto.it/" target="_blank" rel="noopener noreferrer">www.salvatoreoliveto.it</a></footer>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const scene = byId('scene');
+const ctx = scene.getContext('2d');
+const dashboard = byId('dashboard');
+const signature = byId('signature');
+
+const liquids = {
+  water: {
+    observation: 'L’acqua sale',
+    meniscus: 'L’acqua bagna il vetro. Il menisco è concavo: i bordi sono più alti del centro.',
+    cohesion: 'L’O (δ−) di una molecola attrae un H (δ+) di un’altra.',
+    adhesion: 'L’H di un gruppo –OH del vetro attrae l’O di una molecola d’acqua.',
+    alt: 'Nel tubo, l’acqua è sopra il livello della vaschetta. I bordi del menisco sono più alti del centro.',
+    gamma: 0.0728, density: 998, angle: 0,
+    top: '#43d5d7', bottom: '#258399', edge: '#a2fdff'
+  },
+  mercury: {
+    observation: 'Il mercurio scende',
+    meniscus: 'Il mercurio bagna poco il vetro. Il menisco è convesso: il centro è più alto dei bordi.',
+    cohesion: 'Gli atomi di mercurio si attraggono per effetto del legame metallico.',
+    adhesion: 'L’attrazione tra il mercurio e il vetro è relativamente debole.',
+    alt: 'Nel tubo, il mercurio è sotto il livello della vaschetta. Il centro del menisco è più alto dei bordi.',
+    gamma: 0.485, density: 13546, angle: 140,
+    top: '#d9cdb5', bottom: '#7d7771', edge: '#fff2d6'
+  }
+};
+const tubes = {
+  narrow: { radius: 0.4, width: 52, label: 'Tubo stretto.' },
+  medium: { radius: 0.7, width: 76, label: 'Tubo medio.' },
+  wide: { radius: 1.2, width: 110, label: 'Tubo largo.' }
+};
+let liquid;
+let tube;
+
+function line(x1, y1, x2, y2, color, width, dash = []) {
+  ctx.beginPath();
+  ctx.setLineDash(dash);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function fluidColor(y, bottom) {
+  const gradient = ctx.createLinearGradient(0, y, 0, bottom);
+  gradient.addColorStop(0, liquid.top);
+  gradient.addColorStop(1, liquid.bottom);
+  return gradient;
+}
+
+function draw() {
+  const pixelRatio = window.devicePixelRatio || 1;
+  scene.width = Math.max(1, Math.round(scene.clientWidth * pixelRatio));
+  scene.height = Math.max(1, Math.round(scene.clientHeight * pixelRatio));
+  ctx.setTransform(scene.width / 560, 0, 0, scene.height / 340, 0, 0);
+
+  const zero = 191;
+  const bottom = 315;
+  const left = 280 - tube.width / 2;
+  const right = 280 + tube.width / 2;
+  const cosine = Math.cos(liquid.angle * Math.PI / 180);
+  const heightMm = 2 * liquid.gamma * cosine / (liquid.density * 9.81 * (tube.radius / 1000)) * 1000;
+  const centerY = zero - heightMm * 3.2;
+  const edgeY = centerY - (10 + tube.width * .08) * cosine;
+
+  ctx.fillStyle = '#102a38';
+  ctx.fillRect(0, 0, 560, 340);
+  ctx.fillStyle = fluidColor(zero, bottom);
+  ctx.globalAlpha = .68;
+  ctx.fillRect(48, zero, 464, bottom - zero);
+  ctx.globalAlpha = 1;
+  line(48, 150, 48, bottom, '#91bdc7', 2);
+  line(512, 150, 512, bottom, '#91bdc7', 2);
+  line(48, bottom, 512, bottom, '#91bdc7', 2);
+
+  const tip = 284;
+  ctx.fillStyle = '#153948';
+  ctx.fillRect(left, 26, tube.width, tip - 26);
+  function drawMeniscus() {
+    ctx.beginPath();
+    ctx.moveTo(left, edgeY);
+    ctx.quadraticCurveTo(280, 2 * centerY - edgeY, right, edgeY);
+  }
+  drawMeniscus();
+  ctx.lineTo(right, tip);
+  ctx.lineTo(left, tip);
+  ctx.closePath();
+  ctx.fillStyle = fluidColor(centerY, bottom);
+  ctx.fill();
+  drawMeniscus();
+  ctx.strokeStyle = liquid.edge;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  for (const [inner, outer] of [[left, left - 7], [right, right + 7]]) {
+    ctx.fillStyle = '#b4eaf347';
+    ctx.fillRect(Math.min(inner, outer), 26, 7, tip - 26);
+    line(inner, 26, inner, tip, '#c2e0e7', 1.8);
+    line(outer, 26, outer, tip, '#9cc7d2', 1.8);
+    line(inner, 26, outer, 26, '#c2e0e7', 1.8);
+  }
+  line(48, zero, 512, zero, '#edfaff', 1.8, [7, 6]);
+
+  const markerX = right + 30;
+  line(right + 4, centerY, markerX, centerY, liquid.edge, 1.6);
+  line(markerX, zero, markerX, centerY, liquid.edge, 2);
+  const direction = Math.sign(zero - centerY);
+  line(markerX, centerY, markerX - 6, centerY + direction * 8, liquid.edge, 2);
+  line(markerX, centerY, markerX + 6, centerY + direction * 8, liquid.edge, 2);
+}
+
+function drawMolecules(id, showGlass) {
+  const diagram = byId(id);
+  const surface = diagram.getContext('2d');
+  surface.setTransform(2, 0, 0, 2, 0, 0);
+  surface.clearRect(0, 0, 210, 94);
+  surface.textAlign = 'center';
+  surface.textBaseline = 'middle';
+
+  function bond(x1, y1, x2, y2, color, dashed = false) {
+    surface.beginPath();
+    surface.strokeStyle = color;
+    surface.lineWidth = dashed ? 2.6 : 2;
+    surface.setLineDash(dashed ? [3, 4] : []);
+    surface.moveTo(x1, y1);
+    surface.lineTo(x2, y2);
+    surface.stroke();
+  }
+
+  function atom(x, y, symbol, charge = '') {
+    const isOxygen = symbol === 'O';
+    const radius = isOxygen ? 13 : symbol === 'Si' ? 12 : 9;
+    surface.beginPath();
+    surface.arc(x, y, radius, 0, 2 * Math.PI);
+    surface.fillStyle = isOxygen ? '#ac3d39' : '#fff';
+    surface.fill();
+    surface.strokeStyle = isOxygen ? '#ac3d39' : '#516b71';
+    surface.setLineDash([]);
+    surface.lineWidth = 1;
+    surface.stroke();
+    surface.fillStyle = isOxygen ? '#fff' : '#203840';
+    surface.font = '700 11px system-ui, sans-serif';
+    surface.fillText(symbol, x, y);
+    if (charge) {
+      surface.fillStyle = '#203840';
+      surface.fillText(charge, x, y - radius - 7);
+    }
+  }
+
+  function water(oxygen, hydrogens) {
+    for (const [x, y] of hydrogens) bond(...oxygen, x, y, '#516b71');
+    atom(...oxygen, 'O', 'δ−');
+    for (const position of hydrogens) atom(...position, 'H', 'δ+');
+  }
+
+  if (showGlass) {
+    surface.fillStyle = '#e0d9eb';
+    surface.fillRect(6, 9, 48, 76);
+    surface.fillStyle = '#51387a';
+    surface.font = '700 11px system-ui, sans-serif';
+    surface.fillText('VETRO', 30, 75);
+    bond(42, 46, 69, 46, '#516b71');
+    bond(69, 46, 95, 46, '#516b71');
+    bond(105, 46, 135, 46, '#684895', true);
+    atom(42, 46, 'Si');
+    atom(69, 46, 'O');
+    atom(95, 46, 'H');
+    water([148, 46], [[168, 25], [164, 70]]);
+  } else {
+    bond(77, 46, 126, 46, '#974811', true);
+    water([38, 46], [[67, 46], [31, 74]]);
+    water([139, 46], [[159, 25], [155, 70]]);
+  }
+}
+
+function fit() {
+  const space = signature.getBoundingClientRect().top - dashboard.offsetTop - 5;
+  dashboard.style.setProperty('--fit', Math.max(0, Math.min(1, space / dashboard.offsetHeight)));
+}
+
+function update() {
+  liquid = liquids[document.querySelector('[name=liquid]:checked').value];
+  tube = tubes[document.querySelector('[name=tube]:checked').value];
+  for (const field of ['observation', 'meniscus', 'cohesion', 'adhesion']) {
+    byId(field).textContent = liquid[field];
+  }
+  const showWater = liquid === liquids.water;
+  for (const id of ['cohesion-sketch', 'adhesion-sketch', 'water-key']) {
+    byId(id).hidden = !showWater;
+  }
+  scene.setAttribute('aria-label', liquid.alt + ' ' + tube.label);
+  fit();
+  draw();
+}
+
+for (const input of document.querySelectorAll('input[type=radio]')) {
+  input.addEventListener('change', update);
+}
+drawMolecules('cohesion-sketch', false);
+drawMolecules('adhesion-sketch', true);
+update();
+new ResizeObserver(draw).observe(scene);
+const fitObserver = new ResizeObserver(fit);
+fitObserver.observe(dashboard);
+fitObserver.observe(signature);
+window.addEventListener('resize', fit);
+</script>
+</body>
+</html>
