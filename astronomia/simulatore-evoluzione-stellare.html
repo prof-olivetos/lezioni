@@ -34,7 +34,8 @@ canvas{display:block;width:100%;height:100%}
 .sky span{position:absolute;bottom:6px;right:9px;color:#c1cde0;font-size:.67rem}
 .details{padding:clamp(7px,1.7vh,16px);display:grid;gap:clamp(4px,.8vh,9px);border-top:1px solid var(--edge)}
 #phase{font-size:clamp(1rem,2.4vw,1.7rem);line-height:1.06;letter-spacing:-.025em}
-#description{font-size:clamp(.72rem,1.25vw,.94rem);color:var(--muted);line-height:1.28;min-height:2.56em}
+.phase-description{display:grid;gap:4px;font-size:clamp(.72rem,1.18vw,.94rem);color:var(--muted);line-height:1.26}
+.phase-description strong{color:var(--text);margin-inline-end:.28em}
 .metrics{display:grid;grid-template-columns:1fr 1fr 1.12fr;gap:5px}
 .metric{border-top:1px solid var(--edge);padding-top:5px;min-width:0}
 .metric span,.metric strong{display:block}
@@ -59,8 +60,8 @@ input[type=range]{width:100%;min-width:0;margin:0;accent-color:var(--cyan);curso
 footer{color:var(--muted);text-align:center;font-size:clamp(.61rem,1vw,.79rem);line-height:1.25}
 footer a{color:inherit;text-underline-offset:2px}
 @media(max-width:680px){
-  header{display:block}.model{display:none}.workspace{grid-template-columns:1fr;grid-template-rows:minmax(0,.84fr) minmax(0,1fr)}
-  .scene{grid-template-columns:32% minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  header{display:block}.model{display:none}.workspace{grid-template-columns:1fr;grid-template-rows:minmax(0,1.05fr) minmax(0,1fr)}
+  .scene{grid-template-columns:26% minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
   .details{border-top:0;border-left:1px solid var(--edge);align-content:center}
   .mass button{grid-template-columns:1fr;gap:0;padding:5px 6px;text-align:center}.orb{display:none}
   .steps button{flex-direction:column;gap:2px}.sky span{font-size:.55rem;bottom:4px;right:4px}
@@ -70,7 +71,28 @@ footer a{color:inherit;text-underline-offset:2px}
   .chart-title{padding-top:4px}.timeline{gap:4px}.mass button{padding-block:3px}
   .details{gap:3px;padding-block:5px}.metric{padding-top:2px}
 }
-@media(max-width:680px) and (max-height:520px){.workspace{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);grid-template-rows:minmax(0,1fr)}.scene{grid-template-columns:1fr;grid-template-rows:minmax(28px,1fr) auto}.details{border-left:0;border-top:1px solid var(--edge)}}
+@media(min-width:521px) and (max-width:680px) and (max-height:520px){.workspace{grid-template-columns:minmax(0,1.07fr) minmax(0,.93fr);grid-template-rows:minmax(0,1fr)}.scene{grid-template-columns:1fr;grid-template-rows:minmax(28px,1fr) auto}.details{border-left:0;border-top:1px solid var(--edge)}}
+@media(max-width:520px) and (max-height:620px){
+  .intro{display:none}
+  .workspace{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+  .scene{display:block;position:relative}
+  .sky{position:absolute;top:3px;right:5px;width:47px;height:26px;border-radius:4px;overflow:hidden}
+  .sky span{display:none}
+  .details{border:0;padding:4px 7px;gap:3px}
+  #phase{min-height:21px;padding-right:48px}
+  .phase-description{font-size:.67rem;line-height:1.21;gap:3px}
+  .mass small{line-height:1.1}
+  .steps b{display:none}
+  .steps button{min-height:25px}
+}
+
+.lifetime-label{display:block;max-width:100%;padding:0;border:0;border-radius:2px;background:none;color:var(--muted);font-size:clamp(.56rem,1vw,.75rem);text-align:left;text-decoration:underline dotted;text-underline-offset:2px;white-space:nowrap}
+.lifetime-label:hover{color:var(--cyan)}
+#lifetime-info{position:fixed;inset:0;margin:auto;width:min(410px,calc(100vw - 24px));padding:14px;border:1px solid var(--edge);border-radius:10px;background:var(--panel);color:var(--text);box-shadow:0 12px 40px #000b}
+#lifetime-info::backdrop{background:#060a1480}
+#lifetime-info h2{font-size:1.04rem}
+#lifetime-info p{margin-block:8px;color:var(--muted);font-size:.85rem;line-height:1.32}
+#lifetime-info button{padding:4px 10px}
 </style>
 </head>
 <body>
@@ -85,11 +107,17 @@ footer a{color:inherit;text-underline-offset:2px}
     <div class="sky"><canvas id="star" aria-hidden="true"></canvas><span>Immagine non in scala</span></div>
     <div class="details">
       <h2 id="phase" aria-live="polite"></h2>
-      <p id="description"></p>
+      <div class="phase-description">
+        <p><strong>Che fase è</strong> <span id="traits"></span></p>
+        <p><strong>Che cosa succede</strong> <span id="process"></span></p>
+      </div>
       <div class="metrics">
         <div class="metric"><span>Temperatura</span><strong id="temperature"></strong></div>
         <div class="metric"><span>Luminosità</span><strong id="luminosity"></strong></div>
-        <div class="metric"><span>Durata seq. princ.</span><strong id="lifetime"></strong></div>
+        <div class="metric">
+          <button class="lifetime-label" type="button" popovertarget="lifetime-info" aria-label="Spiegazione della durata della sequenza principale">Durata seq. princ. ⓘ</button>
+          <strong id="lifetime"></strong>
+        </div>
       </div>
     </div>
   </section>
@@ -108,51 +136,54 @@ footer a{color:inherit;text-underline-offset:2px}
   <div class="steps" id="steps"></div>
 </section>
 <footer>Creato da Salvatore Oliveto · <a href="https://www.salvatoreoliveto.it/">www.salvatoreoliveto.it</a> · <a href="https://science.nasa.gov/universe/stars/" target="_blank" rel="noopener">NASA</a> · <a href="https://openstax.org/books/astronomy-2e/pages/18-4-the-h-r-diagram" target="_blank" rel="noopener">OpenStax</a> · <a href="https://doi.org/10.1086/304125" target="_blank" rel="noopener">Nane rosse</a></footer>
+  <section id="lifetime-info" popover role="dialog" aria-labelledby="lifetime-title">
+    <h2 id="lifetime-title">Durata della sequenza principale</h2>
+    <p>È il tempo totale in cui la stella fonde idrogeno in elio nel nucleo. Per il Sole questa fase dura circa 10 miliardi di anni.</p>
+    <p>Le stelle più massicce consumano il combustibile più in fretta. La loro sequenza principale dura meno e, per le stelle più massicce, può durare solo pochi milioni di anni.</p>
+    <button type="button" popovertarget="lifetime-info" popovertargetaction="hide">Chiudi</button>
+  </section>
 </main>
 <script>
 'use strict';
 const byId = id => document.getElementById(id);
-const protostar = 'Il gas della nube collassa per gravità. La protostella si scalda mentre si contrae.';
-const hydrogen = 'Nel nucleo l’idrogeno si fonde in elio. La stella trascorre in questa fase gran parte della sua vita.';
-const explosion = 'Il nucleo collassa. In questo scenario gli strati esterni vengono espulsi in una supernova.';
 const presets = [
   {
     mass:'0,1', label:'Nana rossa', color:'#ff9676', lifetime:'~10.000 mld di anni',
     stages:[
-      ['Protostella',protostar,'proto',[[3100,.10],[2800,.001]]],
-      ['Sequenza principale','La nana rossa consuma idrogeno molto lentamente. Questa fase supera di molto l’età attuale dell’Universo.','star',[[2800,.001],[3100,.002]]],
-      ['Nana blu','In un futuro remoto i modelli prevedono che la stella diventi più calda e luminosa mentre esaurisce l’idrogeno.','star',[[3100,.002],[5800,.06]]],
-      ['Nana bianca','I modelli prevedono un residuo di elio che si raffredda e si affievolisce.','dwarf',[[5800,.06],[9500,.008],[3500,.00013]]]
+      ['Protostella',["È l’inizio della formazione di una stella, dentro una nube di gas e polveri.", "La gravità raccoglie il gas al centro. Il gas si comprime, si scalda e forma la protostella."],'proto',[[3100,.10],[2800,.001]]],
+      ['Sequenza principale',["È la fase stabile della stella. Con questa massa è una nana rossa, piccola e poco luminosa.", "Nel nucleo l’idrogeno si unisce formando elio e libera energia. La nana rossa consuma il combustibile molto lentamente."],'star',[[2800,.001],[3100,.002]]],
+      ['Nana blu',["È una fase prevista dai modelli per il futuro remoto della nana rossa.", "Mentre si esaurisce l’idrogeno disponibile, la superficie si scalda e la stella diventa più luminosa."],'star',[[3100,.002],[5800,.06]]],
+      ['Nana bianca',["È il piccolo residuo denso e ricco di elio lasciato dalla stella.", "Terminata la fusione, il residuo emette il calore accumulato, si raffredda e diventa più debole."],'dwarf',[[5800,.06],[9500,.008],[3500,.00013]]]
     ]
   },
   {
     mass:'1', label:'Come il Sole', color:'#ffd594', lifetime:'~10 mld di anni',
     stages:[
-      ['Protostella',protostar,'proto',[[4000,8],[4400,1.4],[5772,1]]],
-      ['Sequenza principale',hydrogen,'star',[[5772,1],[5850,1.7]]],
-      ['Gigante rossa','Quando l’idrogeno nel nucleo si esaurisce, il nucleo si contrae e l’involucro si espande e si raffredda. Segue la fusione dell’elio.','giant',[[5850,1.7],[4200,45],[3400,2100],[4750,65],[3350,3500]]],
-      ['Nebulosa planetaria','Gli strati esterni espulsi formano una nube. Nel diagramma segui il nucleo caldo che illumina il gas.','nebula',[[3350,3500],[6200,3500],[45000,3000],[90000,1500]]],
-      ['Nana bianca','Il nucleo esposto, ricco di carbonio e ossigeno, si raffredda e perde luminosità.','dwarf',[[90000,1500],[78000,9],[26000,.09],[6500,.00035]]]
+      ['Protostella',["È una stella in formazione, ancora avvolta da gas e polveri.", "La gravità comprime il gas e scalda il centro. Quando il nucleo diventa abbastanza caldo, inizia la fusione dell’idrogeno."],'proto',[[4000,8],[4400,1.4],[5772,1]]],
+      ['Sequenza principale',["È la fase stabile, in cui la stella passa gran parte della sua vita. Il Sole si trova qui.", "Nel nucleo l’idrogeno si unisce formando elio. La fusione libera l’energia che fa brillare la stella."],'star',[[5772,1],[5850,1.7]]],
+      ['Gigante rossa',["È una stella ingrandita. La sua superficie è più fredda e rossa, ma la stella nel complesso brilla di più.", "Finito l’idrogeno nel nucleo, questo si contrae e l’involucro si espande. In seguito il nucleo fonde elio."],'giant',[[5850,1.7],[4200,45],[3400,2100],[4750,65],[3350,3500]]],
+      ['Nebulosa planetaria',["È la nube di gas che circonda il nucleo caldo della stella ormai esposto.", "Gli strati esterni si staccano e si allargano nello spazio. La radiazione del nucleo fa brillare il gas."],'nebula',[[3350,3500],[6200,3500],[45000,3000],[90000,1500]]],
+      ['Nana bianca',["È il residuo caldo e denso della stella, grande circa quanto la Terra.", "Con la fusione ormai terminata, il residuo emette il calore accumulato. Si raffredda e brilla sempre meno."],'dwarf',[[90000,1500],[78000,9],[26000,.09],[6500,.00035]]]
     ]
   },
   {
     mass:'12', label:'Stella massiccia', color:'#a9cfff', lifetime:'~20 mln di anni',
     stages:[
-      ['Protostella',protostar,'proto',[[4300,800],[9000,3700],[25000,11000]]],
-      ['Sequenza principale',hydrogen,'star',[[25000,11000],[21800,23500]]],
-      ['Supergigante rossa','L’involucro si espande. Nel nucleo si succedono fusioni che producono elementi sempre più pesanti, fino al ferro.','giant',[[21800,23500],[9000,34000],[3500,65000]]],
-      ['Supernova',explosion,'burst',null],
-      ['Stella di neutroni','Resta un nucleo estremamente denso, composto soprattutto da neutroni.','neutron',null]
+      ['Protostella',["È una stella massiccia che si sta formando dentro una nube di gas.", "La gravità attira gas verso il centro. Il nucleo si scalda finché comincia a fondere idrogeno."],'proto',[[4300,800],[9000,3700],[25000,11000]]],
+      ['Sequenza principale',["È la fase stabile della stella. Con questa massa appare azzurra, calda e molto luminosa.", "Nel nucleo l’idrogeno si trasforma in elio. La stella consuma rapidamente il combustibile e vive meno a lungo del Sole."],'star',[[25000,11000],[21800,23500]]],
+      ['Supergigante rossa',["È una stella con strati esterni enormi e rossastri e un nucleo molto caldo.", "Esaurito l’idrogeno nel nucleo, gli strati esterni si espandono. Fusioni successive portano a un nucleo ricco di ferro."],'giant',[[21800,23500],[9000,34000],[3500,65000]]],
+      ['Supernova',["È la breve e intensa esplosione che conclude la vita di questa stella massiccia.", "Il nucleo cede sotto il proprio peso. L’esplosione scaglia gli strati esterni nello spazio."],'burst',null],
+      ['Stella di neutroni',["È il nucleo superstite della supernova, densissimo e grande quanto una città.", "Nel collasso, protoni ed elettroni si combinano formando neutroni. Il residuo caldo poi si raffredda."],'neutron',null]
     ]
   },
   {
     mass:'35', label:'Stella molto massiccia', color:'#99adff', lifetime:'~5 mln di anni',
     stages:[
-      ['Protostella',protostar,'proto',[[4700,8500],[13000,75000],[42000,220000]]],
-      ['Sequenza principale',hydrogen,'star',[[42000,220000],[32000,400000]]],
-      ['Supergigante','La stella perde parte dell’involucro con venti intensi. Nel nucleo proseguono fusioni fino alla formazione del ferro.','giant',[[32000,400000],[13500,450000],[4800,520000]]],
-      ['Collasso del nucleo','Terminata la fusione nel nucleo, la gravità lo fa collassare. In questo scenario il collasso forma un buco nero.','collapse',null],
-      ['Buco nero','Il nucleo collassato forma un orizzonte degli eventi, oltre il quale neppure la luce può sfuggire. L’anello raffigura gas circostante.','blackhole',null]
+      ['Protostella',["È l’embrione di una stella molto massiccia, raccolto al centro di una nube.", "Il gas cade verso il centro e si comprime. Il nucleo si scalda fino ad avviare la fusione dell’idrogeno."],'proto',[[4700,8500],[13000,75000],[42000,220000]]],
+      ['Sequenza principale',["È la fase stabile. La stella è azzurra, molto calda e molto più luminosa del Sole.", "La fusione trasforma l’idrogeno del nucleo in elio. Il combustibile si esaurisce in pochi milioni di anni."],'star',[[42000,220000],[32000,400000]]],
+      ['Supergigante',["È uno stadio avanzato, in cui la stella è molto luminosa e perde gas con forti venti.", "Fusioni successive formano elementi sempre più pesanti. Nel nucleo si accumula ferro, preparando il collasso."],'giant',[[32000,400000],[13500,450000],[4800,520000]]],
+      ['Collasso del nucleo',["È il momento in cui il centro della stella cede sotto il proprio peso.", "La gravità comprime il nucleo sempre di più. Nel percorso mostrato, il collasso forma un buco nero."],'collapse',null],
+      ['Buco nero',["È il residuo del collasso, con un confine oltre il quale neppure la luce può sfuggire.", "Il collasso concentra la massa del nucleo. Il gas che passa vicino può scaldarsi e brillare prima di cadere."],'blackhole',null]
     ]
   }
 ];
@@ -365,13 +396,14 @@ function drawChart(point,index,time) {
 function render() {
   const index = Math.floor(position/100);
   const time = Math.min(1,(position-index*100)/99);
-  const [name,description,kind,points] = preset.stages[index];
+  const [name,[traits,process],kind,points] = preset.stages[index];
   const point = sample(points,time);
   readout.value = Math.floor(position);
   readout.setAttribute('aria-valuetext',name+', fase '+(index+1)+' di '+preset.stages.length);
   if (index !== active) {
     byId('phase').textContent = name;
-    byId('description').textContent = description;
+    byId('traits').textContent = traits;
+    byId('process').textContent = process;
     const offChart = kind === 'burst' ? 'La supernova è un evento transitorio, qui senza posizione H–R.' 
       : kind === 'neutron' ? 'La stella di neutroni è fuori dall’intervallo di temperatura mostrato.'
       : 'Il modello non assegna una posizione H–R a questa fase.';
