@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Alogenazione di alcani e cicloalcani</title>
+  <style>
+    #alogenazione-organica {
+      --ink: var(--foreground, CanvasText);
+      --paper: var(--background, Canvas);
+      --acid: var(--viz-series-1, var(--blue, LinkText));
+      --site: var(--viz-series-2, var(--orange, var(--primary, LinkText)));
+      --line: var(--border, color-mix(in srgb, var(--ink) 20%, var(--paper)));
+      --wash: color-mix(in srgb, var(--acid) 8%, var(--paper));
+      color: var(--ink);
+      font: 400 var(--font-size-base, 14px)/1.5 system-ui, sans-serif;
+      padding: 18px 4px 4px;
+      display: grid;
+      gap: 16px;
+    }
+    #alogenazione-organica h2, #alogenazione-organica h3, #alogenazione-organica p { margin: 0; }
+    #alogenazione-organica h2 { font-size: clamp(24px, 5vw, 36px); font-weight: 720; line-height: 1.08; letter-spacing: -.04em; max-width: 22ch; }
+    #alogenazione-organica h3 { font-size: 19px; line-height: 1.25; letter-spacing: -.025em; }
+    #alogenazione-organica header { padding: 0 90px 0 0; }
+    #alogenazione-organica .form-select { width: 100%; }
+    #alogenazione-organica .pickers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 188px), 1fr)); gap: 10px 14px; }
+    #alogenazione-organica .pickers label { display: grid; gap: 4px; align-content: start; margin: 0; }
+    #alogenazione-organica .workbench { display: grid; gap: 12px; }
+    #alogenazione-organica .stage {
+      display: grid;
+      gap: 14px;
+      padding: clamp(12px, 3vw, 24px);
+      background: var(--wash);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+    #alogenazione-organica .stage-head { display: grid; gap: 3px; }
+    #alogenazione-organica .chapter { font-size: 12px; font-weight: 650; }
+    #alogenazione-organica .reactions { display: grid; gap: 10px; }
+    #alogenazione-organica .reaction {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 5px;
+      padding: 8px 4px;
+      border-block: 1px solid var(--line);
+    }
+    #alogenazione-organica .terms { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 6px; min-width: 0; }
+    #alogenazione-organica .species { max-width: 100%; text-align: center; overflow-wrap: anywhere; font-size: clamp(14px, 2.8vw, 22px); font-weight: 640; }
+    #alogenazione-organica .arrow { min-width: 2em; text-align: center; font-size: 26px; line-height: 1; }
+    #alogenazione-organica .arrow small { display: block; font-size: 11px; line-height: 1.3; }
+    #alogenazione-organica .halogen { color: var(--acid); }
+    #alogenazione-organica .bond { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; fill: none; }
+    #alogenazione-organica .tracked { stroke: var(--site); }
+    #alogenazione-organica .bond.formed { stroke: var(--acid); }
+    #alogenazione-organica .ring-molecule { display: inline-flex; align-items: center; flex: 0 0 auto; }
+    #alogenazione-organica .ring-label { font-size: 15px; font-weight: 750; line-height: 1; }
+    #alogenazione-organica .skeleton { flex: 0 0 auto; display: block; width: 108px; height: 94px; }
+    #alogenazione-organica .annotation { max-width: 70ch; }
+    #alogenazione-organica .result-list { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+    #alogenazione-organica .result { display: grid; gap: 5px; }
+    #alogenazione-organica .result-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+    #alogenazione-organica .percent { font-weight: 700; white-space: nowrap; }
+    #alogenazione-organica .track { height: 9px; background: color-mix(in srgb, var(--ink) 10%, var(--wash)); border-radius: 6px; overflow: hidden; }
+    #alogenazione-organica .score { display: block; height: 100%; background: var(--acid); }
+    #alogenazione-organica .model { display: grid; gap: 5px; padding-top: 12px; border-top: 1px solid var(--line); }
+    #alogenazione-organica .structure { overflow-wrap: anywhere; }
+    #alogenazione-organica [hidden] { display: none !important; }
+    @media (max-width: 420px) {
+      #alogenazione-organica header { padding-right: 55px; }
+      #alogenazione-organica .reaction { grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr); }
+      #alogenazione-organica .arrow { min-width: 0; }
+      #alogenazione-organica .arrow small { white-space: normal; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f8fafc; }
+    #alogenazione-organica {
+      --background: #f8fafc;
+      --foreground: #202c41;
+      --blue: #165e9a;
+      --orange: #a44c22;
+      --surface: #fff;
+      --border: #c9d8e6;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: clamp(8px, 2vw, 24px);
+      gap: clamp(6px, 1.4vh, 14px);
+    }
+    @media (prefers-color-scheme: dark) {
+      body { background: #131d2a; }
+      #alogenazione-organica {
+        --background: #131d2a;
+        --foreground: #e8f0fa;
+        --blue: #87c4fc;
+        --orange: #ffad7d;
+        --surface: #1c2938;
+        --border: #3e5267;
+      }
+    }
+    #alogenazione-organica header { padding: 0; }
+    #alogenazione-organica h2 { font-size: clamp(21px, 3.2vw, 34px); max-width: none; }
+    #alogenazione-organica h3 { font-size: 15px; }
+    #alogenazione-organica .pickers { grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr)); gap: 5px 10px; }
+    #alogenazione-organica .pickers label { font-size: 12px; font-weight: 650; }
+    #alogenazione-organica select {
+      color: var(--foreground);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font: inherit;
+      padding: 5px 7px;
+    }
+    #alogenazione-organica .step-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    #alogenazione-organica .stage { display: grid; align-content: start; gap: 6px; padding: 9px 11px; border-radius: 10px; }
+    #alogenazione-organica .step-grid .stage { grid-template-rows: auto 1fr auto; }
+    #alogenazione-organica .chapter { font-size: 11px; color: var(--acid); }
+    #alogenazione-organica .step-toggle, #alogenazione-organica .restart, #alogenazione-organica .methane-step {
+      display: inline-flex;
+      align-items: baseline;
+      gap: .35em;
+      width: fit-content;
+      max-width: 100%;
+      padding: 0 2px;
+      border: 0;
+      background: transparent;
+      color: var(--acid);
+      font: inherit;
+      font-weight: 700;
+      line-height: 1.15;
+      text-align: left;
+      cursor: pointer;
+    }
+    #alogenazione-organica .step-toggle[data-ready], #alogenazione-organica .restart:not(:disabled),
+    #alogenazione-organica .methane-step:not(:disabled):not([aria-pressed="true"]) {
+      text-decoration: underline;
+      text-underline-offset: .15em;
+    }
+    #alogenazione-organica .step-toggle:disabled, #alogenazione-organica .restart:disabled, #alogenazione-organica .methane-step:disabled {
+      color: color-mix(in srgb, var(--ink) 70%, var(--paper));
+      cursor: default;
+    }
+    #alogenazione-organica .step-toggle[aria-expanded="true"] { cursor: default; }
+    #alogenazione-organica .step-grid [aria-hidden="true"].pending-content { visibility: hidden; }
+    #alogenazione-organica .overview-chapter { display: flex; justify-content: space-between; gap: 2px 6px; }
+    #alogenazione-organica .reactions { align-content: center; gap: 2px; }
+    #alogenazione-organica .reaction { padding: 1px 0; border: 0; gap: 2px; }
+    #alogenazione-organica .terms { gap: 0 3px; }
+    #alogenazione-organica .species { font-size: clamp(12px, 1.45vw, 19px); }
+    #alogenazione-organica .termination .reactions { gap: 0; }
+    #alogenazione-organica .termination .reaction { display: flex; flex-wrap: wrap; justify-content: center; padding: 0; gap: 0 4px; }
+    #alogenazione-organica .termination .species { font-size: clamp(10px, 1.25vw, 16px); line-height: 1.15; }
+    #alogenazione-organica sub { line-height: 0; }
+    #alogenazione-organica .arrow { min-width: 1.25em; font-size: 20px; }
+    #alogenazione-organica .arrow small { font-size: 10px; }
+    #alogenazione-organica .skeleton { width: 58px; height: 50px; }
+    #alogenazione-organica .annotation, #alogenazione-organica .text-small { font-size: 11px; line-height: 1.3; }
+    #alogenazione-organica .result-list { grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 6px 16px; }
+    #alogenazione-organica .result-list.methane-series { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    #alogenazione-organica .result { gap: 3px; align-content: start; }
+    #alogenazione-organica .result-head { font-size: 13px; }
+    #alogenazione-organica .track { height: 5px; }
+    #alogenazione-organica .form-check { display: flex; align-items: center; gap: 4px; font-size: 12px; }
+    #alogenazione-organica .form-check input { accent-color: var(--acid); }
+    #alogenazione-organica .product-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 3px 12px; }
+    #alogenazione-organica .model { gap: 3px; padding-top: 5px; }
+    #alogenazione-organica .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    @media (max-width: 730px) {
+      #alogenazione-organica .step-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+      #alogenazione-organica .stage { padding: 5px 7px; gap: 2px; }
+      #alogenazione-organica .stage-head { gap: 0; }
+      #alogenazione-organica h3 { font-size: 13px; }
+      #alogenazione-organica .annotation { font-size: 10px; }
+      #alogenazione-organica .result-list { grid-template-columns: repeat(auto-fit, minmax(min(133px, 100%), 1fr)); }
+      #alogenazione-organica .result-head { gap: 3px; flex-wrap: wrap; font-size: 12px; }
+    }
+    @media (max-width: 450px) {
+      #alogenazione-organica { gap: 5px; }
+      #alogenazione-organica .pickers { grid-template-columns: 1fr 1fr; }
+      #alogenazione-organica .pickers label { gap: 1px; }
+      #alogenazione-organica .pickers [data-wrap="site"] { grid-column: 1 / -1; display: flex; align-items: center; gap: 7px; }
+      #alogenazione-organica .pickers [data-wrap="site"] select { width: auto; max-width: 75%; }
+      #alogenazione-organica .step-grid { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+      #alogenazione-organica .step-grid .stage {
+        grid-template: auto / minmax(0, 80px) minmax(0, 1fr);
+        align-items: center;
+        padding: 3px 6px;
+        gap: 0 4px;
+      }
+      #alogenazione-organica .stage-head { line-height: 1.15; }
+      #alogenazione-organica .annotation { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      #alogenazione-organica .reaction { grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr); }
+      #alogenazione-organica .species { font-size: 11px; }
+      #alogenazione-organica .arrow { min-width: 0; font-size: 17px; }
+      #alogenazione-organica .arrow small { font-size: 8px; }
+      #alogenazione-organica .skeleton { width: 32px; height: 28px; }
+      #alogenazione-organica .ring-label { font-size: 12px; }
+      #alogenazione-organica .overview-chapter { flex-wrap: wrap; }
+      #alogenazione-organica .termination .reactions { grid-column: 1 / -1; gap: 0; }
+      #alogenazione-organica .termination .stage-head { grid-column: 1 / -1; display: flex; gap: 0 6px; align-items: baseline; }
+      #alogenazione-organica .result-list.methane-series { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #alogenazione-organica .result-head { line-height: 1.15; }
+      #alogenazione-organica .product-head h3 { font-size: 12px; }
+      #alogenazione-organica .form-check { font-size: 11px; }
+    }
+    @media (max-width: 450px) and (max-height: 610px) {
+      #alogenazione-organica { font-size: 12px; line-height: 1.2; }
+      #alogenazione-organica h2 { font-size: 19px; }
+      #alogenazione-organica .pickers select { padding-block: 3px; }
+      #alogenazione-organica .chapter { font-size: 10px; }
+      #alogenazione-organica .step-grid h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      #alogenazione-organica .step-grid .stage { padding-block: 2px; }
+      #alogenazione-organica .terms { gap: 0 2px; }
+      #alogenazione-organica .species { line-height: 1.15; }
+      #alogenazione-organica .skeleton { width: 27px; height: 24px; }
+      #alogenazione-organica .product-head h3 { font-size: 11px; }
+      #alogenazione-organica .form-check { font-size: 10px; }
+      #alogenazione-organica .form-check input { margin: 0; }
+      #alogenazione-organica .result-head { font-size: 11px; }
+      #alogenazione-organica .model { font-size: 10px; }
+    }
+    @media (max-height: 680px) and (min-width: 451px) {
+      #alogenazione-organica { padding-block: 6px; gap: 5px; }
+      #alogenazione-organica .step-grid { gap: 5px; }
+      #alogenazione-organica .stage { padding-block: 4px; gap: 2px; }
+      #alogenazione-organica .stage-head { gap: 0; }
+      #alogenazione-organica .species { font-size: clamp(11px, 1.3vw, 17px); }
+      #alogenazione-organica .skeleton { width: 46px; height: 40px; }
+    }
+    @media (max-height: 540px) and (min-width: 560px) and (max-width: 730px) {
+      #alogenazione-organica { gap: 3px; }
+      #alogenazione-organica .step-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+      #alogenazione-organica .step-grid .stage { padding-block: 2px; }
+      #alogenazione-organica .annotation { line-height: 1.15; }
+      #alogenazione-organica .stage h3 { font-size: 12px; }
+    }
+    @media (max-height: 540px) and (min-width: 451px) and (max-width: 900px) {
+      #alogenazione-organica { padding-block: 4px; }
+      #alogenazione-organica .pickers label { gap: 2px; }
+      #alogenazione-organica select { padding-block: 2px; }
+      #alogenazione-organica .skeleton { width: 39px; height: 34px; }
+      #alogenazione-organica .ring-label { font-size: 13px; }
+      #alogenazione-organica .model { padding-top: 2px; }
+    }
+    @media (max-width: 450px) and (max-height: 500px) {
+      #alogenazione-organica { padding-block: 3px; gap: 2px; }
+      #alogenazione-organica .step-grid { gap: 2px; }
+      #alogenazione-organica .step-grid .stage { padding-block: 1px; }
+      #alogenazione-organica .stage { gap: 1px; }
+      #alogenazione-organica .model { padding-top: 2px; }
+    }
+  </style>
+</head>
+<body>
+<main id="alogenazione-organica">
+
+  <header><h2>Alogenazione di alcani e cicloalcani</h2></header>
+
+  <div class="pickers">
+    <label class="form-label">Substrato
+      <select class="form-select" data-field="substrate">
+        <optgroup label="Alcani">
+          <option value="methane">Metano</option>
+          <option value="ethane">Etano</option>
+          <option value="propane" selected>Propano</option>
+          <option value="butane">Butano</option>
+          <option value="isobutane">2-metilpropano</option>
+        </optgroup>
+        <optgroup label="Cicloalcani">
+          <option value="cyclopropane">Ciclopropano</option>
+          <option value="cyclobutane">Ciclobutano</option>
+          <option value="cyclopentane">Ciclopentano</option>
+          <option value="cyclohexane">Cicloesano</option>
+        </optgroup>
+      </select>
+    </label>
+    <label class="form-label">Alogeno
+      <select class="form-select" data-field="halogen">
+        <option value="Cl">Cl₂ · Cloro</option>
+        <option value="Br">Br₂ · Bromo</option>
+      </select>
+    </label>
+    <label class="form-label" data-wrap="site">Sito seguito
+      <select class="form-select" data-field="site"></select>
+    </label>
+  </div>
+
+  <section class="step-grid" data-out="mechanism" aria-label="Reazioni"></section>
+  <span class="sr-only" data-out="progress" role="status"></span>
+  <section class="stage" aria-labelledby="titolo-prodotti">
+    <div class="product-head">
+      <h3 id="titolo-prodotti">Prodotti di monosostituzione</h3>
+      <label class="form-check" data-wrap="statistical">
+        <input class="form-check-input" type="checkbox" data-field="statistical">
+        <span class="form-check-label">Assumi uguale reattività degli H</span>
+      </label>
+    </div>
+    <ul class="result-list" data-out="results" aria-live="polite"></ul>
+    <div class="model text-small" data-out="model"></div>
+  </section>
+</main>
+<script>
+(() => {
+  const root = document.getElementById("alogenazione-organica");
+  const q = selector => root.querySelector(selector);
+  const field = name => q(`[data-field="${name}"]`);
+  const output = name => q(`[data-out="${name}"]`);
+  const wrap = name => q(`[data-wrap="${name}"]`);
+  const decimal = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 2 });
+  const percent = new Intl.NumberFormat("it-IT", { style: "percent", maximumFractionDigits: 1 });
+  const site = (label, count, degree, name, alkane, radical, product, dimer) =>
+    ({ label, count, degree, name, alkane, radical, product, dimer });
+  const cyclic = (ring, name) => ({
+    ring,
+    sites: [site("H equivalenti", 2 * ring, 2, `{nome}${name}`)]
+  });
+  const molecules = {
+    methane: { sites: [
+      site("H equivalenti", 4, null, "{nome}metano", "CH₃–H", "CH₃•", "CH₃–{X}", "CH₃–CH₃")
+    ] },
+    ethane: { sites: [
+      site("H primari equivalenti", 6, 1, "{nome}etano", "CH₃–CH₂–H", "CH₃–CH₂•", "CH₃–CH₂–{X}", "CH₃CH₂–CH₂CH₃")
+    ] },
+    propane: { sites: [
+      site("H primari (terminali)", 6, 1, "1-{nome}propano", "CH₃–CH₂–CH₂–H", "CH₃–CH₂–CH₂•", "CH₃–CH₂–CH₂–{X}", "CH₃CH₂CH₂–CH₂CH₂CH₃"),
+      site("H secondari (centrali)", 2, 2, "2-{nome}propano", "(CH₃)₂CH–H", "(CH₃)₂CH•", "CH₃–CH({X})–CH₃", "(CH₃)₂CH–CH(CH₃)₂")
+    ] },
+    butane: { sites: [
+      site("H primari (terminali)", 6, 1, "1-{nome}butano", "CH₃(CH₂)₂CH₂–H", "CH₃(CH₂)₂CH₂•", "CH₃(CH₂)₂CH₂–{X}", "CH₃(CH₂)₃–(CH₂)₃CH₃"),
+      site("H secondari (interni)", 4, 2, "2-{nome}butano", "CH₃CH₂CH(CH₃)–H", "CH₃CH₂CH•CH₃", "CH₃CH₂CH({X})CH₃", "CH₃CH₂CH(CH₃)–CH(CH₃)CH₂CH₃")
+    ] },
+    isobutane: { sites: [
+      site("H primari (nei metili)", 9, 1, "1-{nome}-2-metilpropano", "(CH₃)₂CH–CH₂–H", "(CH₃)₂CH–CH₂•", "(CH₃)₂CH–CH₂–{X}", "(CH₃)₂CHCH₂–CH₂CH(CH₃)₂"),
+      site("H terziario (centrale)", 1, 3, "2-{nome}-2-metilpropano", "(CH₃)₃C–H", "(CH₃)₃C•", "(CH₃)₃C–{X}", "(CH₃)₃C–C(CH₃)₃")
+    ] },
+    cyclopropane: cyclic(3, "ciclopropano"),
+    cyclobutane: cyclic(4, "ciclobutano"),
+    cyclopentane: cyclic(5, "ciclopentano"),
+    cyclohexane: cyclic(6, "cicloesano")
+  };
+  const halogens = {
+    Cl: { prefix: "cloro", rates: { 1: 1, 2: 3.8, 3: 5 } },
+    Br: { prefix: "bromo", rates: { 1: 1, 2: 80, 3: 1600 } }
+  };
+  const state = {
+    substrate: "propane", halogen: "Cl", site: 0, statistical: false,
+    revealed: 0, addition: false, methaneStep: 1, methaneComplete: 0
+  };
+  const species = formula => `<span class="species">${formula}</span>`;
+  const colorX = symbol => `<span class="halogen">${symbol}</span>`;
+  const formatX = (str, X, colored = false) => str.replaceAll("{X}", colored ? colorX(X) : X);
+  const subscripts = (element, count) => count === 0 ? "" : count === 1 ? element : `${element}<sub>${count}</sub>`;
+  const methaneFormula = (X, replaced) => "C" + subscripts("H", 4 - replaced) + colorX(subscripts(X, replaced));
+  const formulaName = (item, X) => item.name.replace("{nome}", halogens[X].prefix);
+  const join = terms => terms.join('<span aria-hidden="true">+</span><span class="sr-only">più</span>');
+  const reaction = (left, right, condition = "") => `
+    <div class="reaction">
+      <div class="terms">${join(left)}</div>
+      <div class="arrow">${condition ? `<small>${condition}</small>` : ""}<span aria-label="forma">→</span></div>
+      <div class="terms">${join(right)}</div>
+    </div>`;
+
+  function activeSite(molecule) {
+    const item = molecule.sites[state.site];
+    if (state.substrate !== "methane" || state.methaneStep === 1) return item;
+    const alreadyReplaced = state.methaneStep - 1;
+    const halogensOnCarbon = colorX(subscripts(state.halogen, alreadyReplaced));
+    const group = "C" + subscripts("H", 3 - alreadyReplaced);
+    const substitutedGroup = halogensOnCarbon + group;
+    return {
+      alkane: substitutedGroup + "–H",
+      radical: substitutedGroup + "•",
+      product: methaneFormula(state.halogen, state.methaneStep),
+      dimer: `${substitutedGroup}–${group}${halogensOnCarbon}`
+    };
+  }
+
+  function ringDrawing(size, label = "", opening = false) {
+    const points = Array.from({ length: size }, (_, index) => {
+      const angle = index * 2 * Math.PI / size;
+      return [40 + 27 * Math.cos(angle), 45 + 27 * Math.sin(angle)];
+    });
+    const [x, y] = points[0];
+    const bonds = points.map(([startX, startY], index) => {
+      const [endX, endY] = points[(index + 1) % size];
+      const focus = opening && index === 0;
+      return `<line class="bond${focus ? ' tracked' : ''}" x1="${startX}" y1="${startY}" x2="${endX}" y2="${endY}" ${focus ? 'stroke-dasharray="4 4"' : ''}/>`;
+    }).join("");
+    const attached = label && label !== "•"
+      ? `<line class="bond ${label === 'H' ? 'tracked' : 'formed'}" x1="${x}" y1="${y}" x2="80" y2="${y}"/>`
+      : "";
+    const terminal = label ? `<span class="ring-label ${label === 'Cl' || label === 'Br' ? 'halogen' : ''}">${label}</span>` : "";
+    const description = opening ? "legame carbonio-carbonio che si apre" :
+      ({ "•": "radicale sul carbonio evidenziato", H: "idrogeno seguito", Cl: "cloro legato", Br: "bromo legato" }[label] || "scheletro");
+    const rightEdge = attached ? 81 : 69;
+    return `<span class="ring-molecule" role="img" aria-label="Anello a ${size} atomi, ${description}">
+      <svg class="skeleton" viewBox="10 15 ${rightEdge - 10} 60" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">${bonds}${attached}</svg>${terminal}
+    </span>`;
+  }
+
+  function mechanism(molecule, item, X) {
+    const atom = species(colorX(X + "•"));
+    const diatomic = species(colorX(X + "–" + X));
+    const acid = species("H" + colorX(X));
+    const alkane = molecule.ring ? ringDrawing(molecule.ring, "H") : species(item.alkane);
+    const radical = molecule.ring ? ringDrawing(molecule.ring, "•") : species(item.radical);
+    const product = molecule.ring ? ringDrawing(molecule.ring, X) : species(formatX(item.product, X, true));
+    const ringGroup = molecule.ring ? `c-${subscripts("C", molecule.ring)}${subscripts("H", item.count - 1)}` : "";
+    const radicalFormula = molecule.ring ? ringGroup + "•" : item.radical;
+    const halideFormula = molecule.ring ? ringGroup + "–" + colorX(X) : formatX(item.product, X, true);
+    const coupledFormula = molecule.ring ? `${ringGroup}–${ringGroup}` : item.dimer;
+
+    return [
+      {
+        chapter: state.substrate === "methane" ? `Metano · ${state.methaneStep}ª sostituzione` : "Reazione complessiva",
+        title: "Sostituzione di un H",
+        diagram: reaction([alkane, diatomic], [product, acid], "hν o Δ"),
+        note: molecule.ring === 4 ? "Con Cl₂ e luce (hν) si forma clorociclobutano. L’anello si conserva." :
+          "Luce (hν) o calore (Δ) avviano la catena radicalica."
+      },
+      {
+        chapter: "Inizio", title: "Scissione omolitica",
+        diagram: reaction([diatomic], [atom, atom], "hν o Δ"),
+        note: "Ogni atomo trattiene un elettrone e diventa un radicale (•)."
+      },
+      {
+        chapter: "Propagazione · 1 di 2", title: "Distacco di H",
+        diagram: reaction([alkane, atom], [radical, acid]),
+        note: "Il carbonio che perde H diventa un radicale."
+      },
+      {
+        chapter: "Propagazione · 2 di 2", title: "Legame carbonio–alogeno",
+        diagram: reaction([radical, diatomic], [product, atom]),
+        note: `Il radicale ${X}• si rigenera e può strappare un altro H.`
+      },
+      {
+        chapter: "Terminazione", title: "Due radicali si combinano", kind: "termination",
+        diagram: [
+          reaction([atom, atom], [diatomic]),
+          reaction([species(radicalFormula), atom], [species(halideFormula)]),
+          reaction([species(`2 ${radicalFormula}`)], [species(coupledFormula)])
+        ].join(""),
+        note: molecule.ring ? "Ogni combinazione consuma due radicali. Il prefisso c- indica un anello." :
+          "Ogni combinazione consuma due radicali."
+      }
+    ];
+  }
+
+  function renderMechanism(molecule, item, X) {
+    const steps = mechanism(molecule, item, X);
+    if (molecule.ring === 3) {
+      const product = `1,3-di${halogens[X].prefix}propano`;
+      steps.push({
+        chapter: "Addizione al ciclopropano", title: "Apertura dell’anello", kind: "addition",
+        diagram: reaction([ringDrawing(3, "", true), species(colorX(X + "–" + X))],
+          [species(`${colorX(X)}–CH₂–CH₂–CH₂–${colorX(X)}`)]),
+        note: `L’apertura di un legame C–C dà ${product}. Con luce UV può avvenire anche la sostituzione.`
+      });
+    } else if (molecule.ring === 4) {
+      steps.push({
+        chapter: "Apertura con H₂", title: "Idrogenolisi del ciclobutano", kind: "addition",
+        diagram: reaction([ringDrawing(4, "", true), species("H₂")], [species("CH₃–CH₂–CH₂–CH₃")], "Ni, Δ"),
+        note: "Con idrogeno e un catalizzatore metallico, l’anello si apre e forma butano."
+      });
+    }
+    output("mechanism").innerHTML = steps.map(({ chapter, title, diagram, note, kind = "" }, index) => {
+      const addition = kind === "addition";
+      const visible = addition ? state.addition : index <= state.revealed;
+      const ready = !visible && (addition || index === state.revealed + 1);
+      const marker = visible ? "✓" : ready ? "▶" : "○";
+      const chapterHeading = index === 0
+        ? `<div class="chapter overview-chapter"><span>${chapter}</span><button type="button" class="restart" data-reset ${state.revealed || state.addition ? "" : "disabled"}>Ricomincia</button></div>`
+        : `<div class="chapter"><button type="button" class="step-toggle" data-step="${index}" aria-controls="reazione-${index}" aria-expanded="${visible}" ${ready ? "data-ready" : visible ? 'aria-disabled="true"' : "disabled"}>
+          <span aria-hidden="true">${marker}</span><span>${chapter}</span>
+        </button></div>`;
+      return `<article class="stage ${kind}">
+        <div class="stage-head">${chapterHeading}<h3>${title}</h3></div>
+        <div class="reactions pending-content" id="reazione-${index}" ${visible ? "" : 'aria-hidden="true"'}>${diagram}</div>
+        <p class="annotation pending-content" ${visible ? "" : 'aria-hidden="true"'}>${note}</p>
+      </article>`;
+    }).join("");
+  }
+
+  function renderProducts(molecule, X) {
+    const list = output("results");
+    const methane = state.substrate === "methane";
+    list.classList.toggle("methane-series", methane);
+    q("#titolo-prodotti").textContent = methane ? "Sostituzioni successive del metano" : "Prodotti di monosostituzione";
+    if (methane) {
+      list.innerHTML = ["", "di", "tri", "tetra"].map((prefix, index) => {
+        const substitutions = index + 1;
+        const complete = substitutions <= state.methaneComplete;
+        const selected = substitutions === state.methaneStep;
+        const available = substitutions <= state.methaneComplete + 1;
+        const name = `${prefix}${halogens[X].prefix}metano`;
+        return `<li class="result">
+          <div class="result-head"><button type="button" class="methane-step" data-methane-step="${substitutions}" aria-pressed="${selected}" ${available ? "" : "disabled"}>
+            <span aria-hidden="true">${complete ? "✓" : selected ? "▶" : available ? "▶" : "○"}</span><span>${name}</span>
+          </button></div>
+          <div class="text-small structure pending-content" ${complete ? "" : 'aria-hidden="true" style="visibility:hidden"'}>${methaneFormula(X, substitutions)}</div>
+        </li>`;
+      }).join("");
+      output("model").textContent = state.methaneComplete === 4 ? `Quattro H sostituiti. Ogni sostituzione libera H${X}.` :
+        state.methaneStep > state.methaneComplete ? "Attiva i passaggi della reazione per ottenere il prodotto." :
+        "Seleziona il prodotto successivo per proseguire.";
+      return;
+    }
+
+    const rates = halogens[X].rates;
+    const products = molecule.sites.map(item => {
+      const factor = state.statistical || item.degree === null ? 1 : rates[item.degree];
+      return { item, factor, weight: item.count * factor };
+    });
+    const total = products.reduce((sum, product) => sum + product.weight, 0);
+    list.innerHTML = products.map(({ item, factor, weight }) => {
+      const share = weight / total;
+      const formula = molecule.ring
+        ? `C<sub>${molecule.ring}</sub>H<sub>${item.count - 1}</sub>${colorX(X)}`
+        : formatX(item.product, X, true);
+      const calculation = molecule.sites.length === 1
+        ? `${item.count} H equivalenti`
+        : `${item.count} H ${item.degree}° × ${decimal.format(factor)} = ${decimal.format(weight)}`;
+      return `<li class="result">
+        <div class="result-head"><strong>${formulaName(item, X)}</strong><span class="percent tabular-nums">${percent.format(share)}</span></div>
+        <div class="text-small structure">${formula}</div>
+        <div class="track" aria-hidden="true"><span class="score" style="width:${share * 100}%"></span></div>
+        <div class="text-small tabular-nums">${calculation}</div>
+      </li>`;
+    }).join("");
+    const factors = [1, 2, 3].map(degree => decimal.format(rates[degree])).join(" / ");
+    const model = molecule.sites.length === 1 ? "Gli H equivalenti danno un unico prodotto di monosostituzione." :
+      state.statistical ? "Pesi proporzionali al numero di H." :
+      `Pesi calcolati con fattori indicativi ${factors} per H 1° / 2° / 3°.`;
+    const extra = state.substrate === "butane" ? " La quota del 2-alogenobutano somma i due enantiomeri." : "";
+    output("model").textContent = model + extra;
+  }
+
+  function render() {
+    const molecule = molecules[state.substrate];
+    wrap("site").hidden = molecule.sites.length < 2;
+    wrap("statistical").hidden = molecule.sites.length < 2;
+    if (field("site").dataset.substrate !== state.substrate) {
+      field("site").innerHTML = molecule.sites.map((item, index) =>
+        `<option value="${index}">${item.label}</option>`).join("");
+      field("site").dataset.substrate = state.substrate;
+    }
+    field("site").value = String(state.site);
+    renderMechanism(molecule, activeSite(molecule), state.halogen);
+    renderProducts(molecule, state.halogen);
+  }
+
+  root.addEventListener("change", event => {
+    const name = event.target.dataset.field;
+    if (!name) return;
+    if (name === "substrate") state.site = 0;
+    if (name !== "statistical") {
+      state.revealed = 0;
+      state.addition = false;
+      state.methaneStep = 1;
+      state.methaneComplete = 0;
+      output("progress").textContent = "Seleziona Inizio per attivare il primo passaggio.";
+    }
+    state[name] = name === "site" ? Number(event.target.value) :
+      name === "statistical" ? event.target.checked : event.target.value;
+    render();
+  });
+  output("mechanism").addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button || button.disabled || button.getAttribute("aria-disabled") === "true") return;
+    const molecule = molecules[state.substrate];
+    if (button.hasAttribute("data-reset")) {
+      state.revealed = 0;
+      state.addition = false;
+      state.methaneStep = 1;
+      state.methaneComplete = 0;
+      render();
+      q('[data-step="1"]').focus({ preventScroll: true });
+      output("progress").textContent = "Sequenza ricominciata. Seleziona Inizio.";
+      return;
+    }
+    const index = Number(button.dataset.step);
+    if (index === 5) state.addition = true;
+    else state.revealed = index;
+    renderMechanism(molecule, activeSite(molecule), state.halogen);
+    if (state.substrate === "methane" && index === 3) {
+      state.methaneComplete = Math.max(state.methaneComplete, state.methaneStep);
+      renderProducts(molecule, state.halogen);
+    }
+    q(`[data-step="${index}"]`).focus({ preventScroll: true });
+    const chapter = button.querySelector("span:last-child").textContent;
+    const next = q(`[data-step="${index + 1}"]`);
+    output("progress").textContent = index === 5 || index === 4 ? `${chapter} visibile.` :
+      `${chapter} visibile. Puoi attivare ${next.querySelector("span:last-child").textContent}.`;
+  });
+  output("results").addEventListener("click", event => {
+    const button = event.target.closest("[data-methane-step]");
+    if (!button || button.disabled) return;
+    const step = Number(button.dataset.methaneStep);
+    if (step === state.methaneStep) return;
+    state.methaneStep = step;
+    state.revealed = step <= state.methaneComplete ? 3 : 1;
+    render();
+    q(`[data-methane-step="${step}"]`).focus({ preventScroll: true });
+    output("progress").textContent = `Sostituzione ${step} di 4. ${step > state.methaneComplete ? "Attiva la prima propagazione." : "Propagazione già completata."}`;
+  });
+  render();
+})();
+</script>
+</body>
+</html>
