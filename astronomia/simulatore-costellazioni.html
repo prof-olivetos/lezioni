@@ -62,6 +62,8 @@ a{color:var(--blue)}
 }
 @media(max-width:420px) and (max-height:520px){#pattern-note{display:none}main{gap:5px}.panel header{padding-block:4px}footer{gap:3px}.credit{font-size:.7rem}}
 @media(max-height:420px) and (orientation:landscape){#pattern-note{display:none}.fields label{display:flex;align-items:center}.panel header{padding-block:4px}}
+/* modalita incorporata (iframe in un'altra pagina): la firma in calce resta solo nella pagina completa */
+html.embedded .credit{display:none}
 </style>
 </head>
 <body>
@@ -122,7 +124,7 @@ a{color:var(--blue)}
     <p id="star-detail" aria-live="polite"></p>
     <button id="guide-open" type="button">Guida e fonti</button>
   </div>
-  <p class='credit'>Creato da Salvatore Oliveto - <a href='https://www.salvatoreoliveto.it/'>www.salvatoreoliveto.it</a></p>
+  <p class='credit'>Creato da Salvatore Oliveto - <a href='https://www.salvatoreoliveto.it/blog/costellazioni/' target='_blank' rel='noopener noreferrer'>Vai al sito: salvatoreoliveto.it</a></p>
 </footer>
 </main>
 <dialog id="guide" aria-labelledby="guide-title">
@@ -475,6 +477,14 @@ orbit.addEventListener('input', redraw);
 for (const input of [labels,links,rays]) input.addEventListener('change', redraw);
 byId('guide-open').addEventListener('click', () => byId('guide').showModal());
 loadPattern();
+</script>
+<script>
+/* quando la pagina e caricata in un iframe segna la modalita incorporata */
+(function () {
+  var embedded = false;
+  try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
+  if (embedded) { document.documentElement.classList.add('embedded'); }
+})();
 </script>
 </body>
 </html>
