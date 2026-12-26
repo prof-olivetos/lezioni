@@ -93,6 +93,8 @@ footer a{color:inherit;text-underline-offset:2px}
 #lifetime-info h2{font-size:1.04rem}
 #lifetime-info p{margin-block:8px;color:var(--muted);font-size:.85rem;line-height:1.32}
 #lifetime-info button{padding:4px 10px}
+/* modalita incorporata (iframe in un'altra pagina): la firma in calce resta solo nella pagina completa */
+html.embedded .credit{display:none}
 </style>
 </head>
 <body>
@@ -135,7 +137,7 @@ footer a{color:inherit;text-underline-offset:2px}
   </div>
   <div class="steps" id="steps"></div>
 </section>
-<footer>Creato da Salvatore Oliveto · <a href="https://www.salvatoreoliveto.it/">www.salvatoreoliveto.it</a> · <a href="https://science.nasa.gov/universe/stars/" target="_blank" rel="noopener">NASA</a> · <a href="https://openstax.org/books/astronomy-2e/pages/18-4-the-h-r-diagram" target="_blank" rel="noopener">OpenStax</a> · <a href="https://doi.org/10.1086/304125" target="_blank" rel="noopener">Nane rosse</a></footer>
+<footer><span class="credit">Creato da Salvatore Oliveto · <a href="https://www.salvatoreoliveto.it/blog/evoluzione-stellare/" target="_blank" rel="noopener noreferrer">Vai al sito: salvatoreoliveto.it</a> · </span><a href="https://science.nasa.gov/universe/stars/" target="_blank" rel="noopener">NASA</a> · <a href="https://openstax.org/books/astronomy-2e/pages/18-4-the-h-r-diagram" target="_blank" rel="noopener">OpenStax</a> · <a href="https://doi.org/10.1086/304125" target="_blank" rel="noopener">Nane rosse</a></footer>
   <section id="lifetime-info" popover role="dialog" aria-labelledby="lifetime-title">
     <h2 id="lifetime-title">Durata della sequenza principale</h2>
     <p>È il tempo totale in cui la stella fonde idrogeno in elio nel nucleo. Per il Sole questa fase dura circa 10 miliardi di anni.</p>
@@ -481,6 +483,14 @@ selectPreset(preset);
 const observer = new ResizeObserver(render);
 observer.observe(starCanvas);
 observer.observe(hrCanvas);
+</script>
+<script>
+/* quando la pagina e caricata in un iframe segna la modalita incorporata */
+(function () {
+  var embedded = false;
+  try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
+  if (embedded) { document.documentElement.classList.add('embedded'); }
+})();
 </script>
 </body>
 </html>
