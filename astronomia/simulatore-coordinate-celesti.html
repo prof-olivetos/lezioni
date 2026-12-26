@@ -8,7 +8,7 @@ html.embedded main{padding:14px}
 html.embedded header{margin-bottom:10px}
 html.embedded header .eyebrow{display:none}
 html.embedded .sphere{max-height:400px;min-height:220px}
-html.embedded .cards,html.embedded footer{display:none}
+html.embedded .cards{display:none}
 </style></head><body><main>
 <header><div><div class="eyebrow">SCIENZE NATURALI · ASTRONOMIA</div><h1>Coordinate celesti e altazimutali</h1><p>Una stella, due sistemi di riferimento: esplora la sfera celeste.</p></div><button id="full">Schermo intero</button></header>
 <div class="layout"><section class="panel diagram" aria-label="Sfera celeste interattiva">
@@ -29,7 +29,7 @@ html.embedded .cards,html.embedded footer{display:none}
 <div class="actions"><button id="reset">Ripristina valori</button><button id="transit">Stella al meridiano</button><button id="equator">Osservatore all’equatore</button></div>
 </section></div>
 <div class="cards"><section class="panel"><h2 style="color:var(--pink)">Coordinate celesti (equatoriali)</h2><p>Ascensione retta α: arco sull’equatore celeste dal punto γ, verso est, espresso in ore (24 h = 360°). Declinazione δ: distanza angolare dall’equatore, positiva verso il polo nord celeste. Per una stella idealmente fissa non cambiano al variare dell’ora o dell’osservatore.</p></section><section class="panel"><h2 style="color:var(--gold)">Coordinate altazimutali</h2><p>Altezza h: angolo rispetto all’orizzonte, positivo sopra e negativo sotto. Azimut A: arco sull’orizzonte fino alla direzione della stella. Dipendono dalla posizione dell’osservatore e dal tempo. Il tempo siderale locale indica l’ascensione retta che transita sul meridiano superiore.</p></section></div>
-<footer>Creato da Salvatore Oliveto - <a href="https://www.salvatoreoliveto.it/" target="_blank" rel="noopener noreferrer">www.salvatoreoliveto.it</a></footer>
+<footer>Creato da Salvatore Oliveto - <a href="https://www.salvatoreoliveto.it/blog/coordinate-celesti/" target="_blank" rel="noopener noreferrer">Vai al sito: salvatoreoliveto.it</a></footer>
 </main><script>
 'use strict';const $=id=>document.getElementById(id),R=Math.PI/180,D=180/Math.PI,mod=(x,m)=>((x%m)+m)%m,fmt=(n,d=1)=>n.toLocaleString('it-IT',{maximumFractionDigits:d}),deg=n=>fmt(Math.abs(n)<.00001?0:n)+'°',signed=n=>(n>0?'+':'')+deg(n),hours=n=>{let m=Math.round(mod(n,24)*60)%1440;return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'};const sum=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>mul(a,1/Math.hypot(...a));let yaw=-55*R,pitch=22*R,mode='both',timer=null,drag=null;
 // Local Cartesian frame: x east, y north, z zenith.
