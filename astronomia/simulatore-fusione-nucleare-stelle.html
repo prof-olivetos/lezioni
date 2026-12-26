@@ -54,6 +54,8 @@ a{color:inherit;text-underline-offset:2px}
   header p{display:none}
   .legend{gap:2px 8px;padding-block:3px}
 }
+/* modalita incorporata (iframe in un'altra pagina): la firma in calce resta solo nella pagina completa */
+html.embedded .credit{display:none}
 </style>
 </head>
 <body>
@@ -98,7 +100,7 @@ a{color:inherit;text-underline-offset:2px}
 </div>
 </section>
 </div>
-<footer>Creato da Salvatore Oliveto · <a href="https://www.salvatoreoliveto.it/">www.salvatoreoliveto.it</a> · <a href="https://openstax.org/books/astronomy-2e/pages/16-2-mass-energy-and-the-theory-of-relativity" target="_blank" rel="noopener">Idrogeno</a> · <a href="https://openstax.org/books/astronomy-2e/pages/22-4-further-evolution-of-stars" target="_blank" rel="noopener">Elio</a> · <a href="https://science.nasa.gov/learn/heat/resource/origin-and-nature-of-the-sun-by-marvin-nationales/" target="_blank" rel="noopener">Equilibrio</a></footer>
+<footer><span class="credit">Creato da Salvatore Oliveto · <a href="https://www.salvatoreoliveto.it/blog/fusione-nucleare-stelle/" target="_blank" rel="noopener noreferrer">Vai al sito: salvatoreoliveto.it</a> · </span><a href="https://openstax.org/books/astronomy-2e/pages/16-2-mass-energy-and-the-theory-of-relativity" target="_blank" rel="noopener">Idrogeno</a> · <a href="https://openstax.org/books/astronomy-2e/pages/22-4-further-evolution-of-stars" target="_blank" rel="noopener">Elio</a> · <a href="https://science.nasa.gov/learn/heat/resource/origin-and-nature-of-the-sun-by-marvin-nationales/" target="_blank" rel="noopener">Equilibrio</a></footer>
 </main>
 <script>
 'use strict';
@@ -404,6 +406,14 @@ $('reset').addEventListener('click',()=>{
 });
 new ResizeObserver(()=>{drawReaction();drawStar();}).observe(reaction);
 new ResizeObserver(drawStar).observe(star);
+</script>
+<script>
+/* quando la pagina e caricata in un iframe segna la modalita incorporata */
+(function () {
+  var embedded = false;
+  try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
+  if (embedded) { document.documentElement.classList.add('embedded'); }
+})();
 </script>
 </body>
 </html>
