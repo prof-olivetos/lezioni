@@ -55,7 +55,10 @@ for(let id of ['lat','ra','dec','lst','azmode'])$(id).addEventListener('input',r
   document.documentElement.classList.add('embedded');
   function tell() {
     try {
-      parent.postMessage({ soSim: 'coordinate-celesti', height: Math.ceil(document.documentElement.scrollHeight) }, '*');
+      /* altezza del solo contenuto (il body, in modalita incorporata, non e forzato all'altezza del viewport):
+         cosi il valore non resta bloccato se una prima misura risulta piu alta del necessario */
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      parent.postMessage({ soSim: 'coordinate-celesti', height: h }, '*');
     } catch (e) {}
   }
   window.addEventListener('load', tell);
