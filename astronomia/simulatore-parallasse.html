@@ -295,6 +295,8 @@ footer a { color: var(--blue); }
   .metric small { font-size: 9px; }
   .metric strong { font-size: 11px; }
 }
+/* modalita incorporata (iframe in un'altra pagina): la firma in calce resta solo nella pagina completa */
+html.embedded footer { display: none; }
 </style></head><body><main><header><h1>Parallasse stellare e parsec</h1><button id="full" type="button">Schermo intero</button></header>
 <div class="layout"><section class="panel diagram" aria-label="Schema geometrico della parallasse">
 <section class="sky-view" aria-labelledby="sky-heading">
@@ -484,4 +486,12 @@ document.addEventListener('fullscreenchange', () => {
   $('full').textContent = document.fullscreenElement ? 'Esci da schermo intero' : 'Schermo intero';
 });
 update();
+</script>
+<script>
+/* quando la pagina e caricata in un iframe segna la modalita incorporata */
+(function () {
+  var embedded = false;
+  try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
+  if (embedded) { document.documentElement.classList.add('embedded'); }
+})();
 </script></body></html>
