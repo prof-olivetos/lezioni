@@ -404,6 +404,8 @@
   @media (max-width: 720px) and (orientation: portrait), (max-width: 630px) {
     #sfera-celeste #sky-description-list { max-block-size: min(11dvh, 5.4rem); }
   }
+  /* modalita incorporata (iframe in un'altra pagina): la firma in calce resta solo nella pagina completa */
+  html.embedded .sky-credit { display: none; }
 </style>
 <script>
 (() => {
@@ -1021,7 +1023,7 @@
 </script>
 </main>
 <footer class="sky-footer text-muted" aria-label="Fonti e autore del simulatore">
-  <p class="sky-credit">Creato da Salvatore Oliveto - <a href="https://www.salvatoreoliveto.it/">www.salvatoreoliveto.it</a></p>
+  <p class="sky-credit">Creato da Salvatore Oliveto - <a href="https://www.salvatoreoliveto.it/blog/sfera-celeste/" target="_blank" rel="noopener noreferrer">Vai al sito: salvatoreoliveto.it</a></p>
   <details class="sky-sources">
     <summary>Fonti</summary>
     <div class="sky-sources-links">
@@ -1033,5 +1035,13 @@
     </div>
   </details>
 </footer>
+<script>
+/* quando la pagina e caricata in un iframe segna la modalita incorporata */
+(function () {
+  var embedded = false;
+  try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
+  if (embedded) { document.documentElement.classList.add('embedded'); }
+})();
+</script>
 </body>
 </html>
