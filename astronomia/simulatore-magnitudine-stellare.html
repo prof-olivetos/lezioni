@@ -209,6 +209,11 @@
     .scale-plot { height: 20px; }
     footer { margin-top: 3px; }
   }
+  /* modalita incorporata (iframe in un'altra pagina): niente scorrimento interno,
+     altezza comunicata al contenitore e firma in calce nascosta */
+  html.embedded body { min-height: 0; padding: 10px; }
+  html.embedded .sky { height: clamp(120px, 26vw, 210px); }
+  html.embedded footer { display: none; }
 </style>
 </head>
 <body>
@@ -298,7 +303,7 @@
       <tbody id="distance-catalog"></tbody>
     </table>
   </details>
-  <footer>Creato da Salvatore Oliveto - <a href="https://www.salvatoreoliveto.it/">www.salvatoreoliveto.it</a></footer>
+  <footer>Creato da Salvatore Oliveto - <a href="https://www.salvatoreoliveto.it/blog/magnitudine-stellare/" target="_blank" rel="noopener noreferrer">Vai al sito: salvatoreoliveto.it</a></footer>
 </div>
 
 <script>
@@ -455,6 +460,25 @@
   document.getElementById("standard-distance").addEventListener("click", () => moveTo(1));
   showDistanceCatalog();
   selectStar();
+})();
+</script>
+<script>
+/* quando la pagina e caricata in un iframe: modalita incorporata e altezza comunicata al contenitore */
+(function () {
+  var embedded = false;
+  try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
+  if (!embedded) { return; }
+  document.documentElement.classList.add('embedded');
+  function tell() {
+    try {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      parent.postMessage({ soSim: 'magnitudine-stellare', height: h }, '*');
+    } catch (e) {}
+  }
+  window.addEventListener('load', tell);
+  window.addEventListener('resize', function () { requestAnimationFrame(tell); });
+  if (window.ResizeObserver) { new ResizeObserver(tell).observe(document.body); }
+  [60, 250, 700, 1500].forEach(function (ms) { setTimeout(tell, ms); });
 })();
 </script>
 </body>
